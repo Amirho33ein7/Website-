@@ -7,6 +7,7 @@ Cinematic personal portfolio built with vanilla HTML, CSS and JavaScript.
 - `styles.css` — responsive premium visual system
 - `script.js` — scroll scenes, parallax, 3D pointer interactions and motion
 - `favicon.svg` — portfolio favicon
+- `peymaneh-cover.svg` — original vector artwork for the Peymaneh project entry
 - `404.html` — GitHub Pages fallback
 - `.nojekyll` — ensures the site is served as a static site
 - `.github/workflows/validate.yml` — static validation and smoke test
@@ -41,6 +42,10 @@ Included projects:
 - `food-delivery-python`
 - `benzine-fuel-level-checker`
 - `kalorichand`
+- `rah-hesab`
+- `RAAD`
+- `sargozasht`
+- `peymaneh`
 
 The `amirvpn` repository is intentionally excluded.
 

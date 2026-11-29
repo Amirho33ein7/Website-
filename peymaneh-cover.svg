@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1100" viewBox="0 0 1200 1100">
+<defs>
+<style>
+.s{font-family:'Plus Jakarta Sans',Arial,sans-serif}.brand{font:800 76px 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:-4px;fill:#fff5e9}.label{font:700 11px 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:2px;fill:#e7b98e}.copy{font:500 17px 'Plus Jakarta Sans',Arial,sans-serif;fill:#c8b4a1}.small{font:600 12px 'Plus Jakarta Sans',Arial,sans-serif;fill:#8c7968}.screenTitle{font:800 32px 'Plus Jakarta Sans',Arial,sans-serif;fill:#322820}.section{font:700 17px 'Plus Jakarta Sans',Arial,sans-serif;fill:#4d4035}.cardTitle{font:700 15px 'Plus Jakarta Sans',Arial,sans-serif;fill:#3c3028}.cardSub{font:500 10px 'Plus Jakarta Sans',Arial,sans-serif;fill:#9a8877}
+</style>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2b1911"/><stop offset=".55" stop-color="#17100d"/><stop offset="1" stop-color="#090b0e"/></linearGradient>
+<radialGradient id="warm"><stop stop-color="#b96f43" stop-opacity=".36"/><stop offset="1" stop-color="#b96f43" stop-opacity="0"/></radialGradient>
+<linearGradient id="phone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39312c"/><stop offset="1" stop-color="#090a0c"/></linearGradient>
+<linearGradient id="cream" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#fffaf2"/><stop offset="1" stop-color="#efe5d7"/></linearGradient>
+<linearGradient id="coffee" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7c8a3"/><stop offset="1" stop-color="#a86b46"/></linearGradient>
+<filter id="shadow" x="-30%" y="-25%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="22"/><feOffset dy="25"/><feComponentTransfer><feFuncA type="linear" slope=".4"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="screen"><rect x="28" y="42" width="444" height="840" rx="39"/></clipPath>
+</defs>
+<rect width="1200" height="1100" rx="34" fill="url(#bg)"/>
+<ellipse cx="900" cy="320" rx="470" ry="420" fill="url(#warm)"/>
+<ellipse cx="220" cy="900" rx="350" ry="260" fill="url(#warm)" opacity=".65"/>
+<circle cx="930" cy="280" r="340" stroke="#d6a078" stroke-opacity=".12"/><circle cx="930" cy="280" r="390" stroke="#d6a078" stroke-opacity=".07"/>
+<path d="M0 1020 1200 1020" stroke="#e5bc98" stroke-opacity=".08"/>
+<g class="s">
+<rect x="82" y="125" width="255" height="40" rx="20" fill="#d69c68" fill-opacity=".11" stroke="#e6b17f" stroke-opacity=".38"/>
+<circle cx="105" cy="145" r="4" fill="#e9b985"/><text x="124" y="149" class="label">RECIPE WORKSPACE</text>
+<text x="78" y="292" class="brand">PEYMANEH</text>
+<path d="M82 324H345" stroke="#d99d68" stroke-width="2"/>
+<text x="82" y="378" class="label" style="font-size:19px;letter-spacing:1px">THE RECIPE WORKSPACE</text>
+<text x="82" y="425" class="copy">From recipe idea to a perfectly</text><text x="82" y="452" class="copy">organized serve.</text>
+<rect x="82" y="505" width="305" height="86" rx="19" fill="#fff" fill-opacity=".055" stroke="#e7c4a0" stroke-opacity=".22"/>
+<circle cx="120" cy="548" r="18" fill="#ce8c5a" fill-opacity=".25"/><path d="M112 542h16l-2 16h-12l-2-16Z M115 539c0-5 10-5 10 0" stroke="#e5b07d" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+<text x="153" y="543" class="label" style="font-size:9px">YOUR PERSONAL LIBRARY</text><text x="153" y="565" class="copy" style="font-size:12px">Cafe and personal recipes, together</text>
+</g>
+<g transform="translate(82 750) rotate(-7 120 110)" filter="url(#shadow)">
+<ellipse cx="128" cy="220" rx="112" ry="20" fill="#000" fill-opacity=".42"/>
+<path d="M42 80h170l-14 118c-3 26-22 42-48 42h-46c-25 0-44-16-47-42L42 80Z" fill="#f3e7d7"/>
+<path d="M210 108h21c29 0 38 19 32 42-6 21-22 33-49 30" stroke="#ead8c5" stroke-width="17" stroke-linecap="round" fill="none"/>
+<path d="M55 96h144l-11 91c-3 24-18 38-41 38h-39c-23 0-37-14-40-38L55 96Z" fill="url(#coffee)"/>
+<ellipse cx="127" cy="92" rx="85" ry="13" fill="#fff7e9"/><ellipse cx="127" cy="94" rx="72" ry="8" fill="#a96e49"/>
+<path d="M112 93c10-19 33-20 43-8 13 14 1 30-15 32-18 2-29-12-28-24Z" fill="#f3e4cd"/><path d="M130 85c-8 12-8 23 0 31m-17-20c11 8 25 8 37 0" stroke="#b37a53" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g transform="translate(535 75) rotate(-4 250 465)" filter="url(#shadow)">
+<rect width="500" height="950" rx="67" fill="url(#phone)" stroke="#77665a" stroke-opacity=".7" stroke-width="2"/><rect x="13" y="13" width="474" height="924" rx="56" fill="#080a0c"/>
+<rect x="28" y="42" width="444" height="840" rx="39" fill="url(#cream)"/>
+<g clip-path="url(#screen)">
+<text x="57" y="82" class="small">9:41</text><text x="444" y="82" class="small" text-anchor="end">● ● ●</text>
+<text x="445" y="151" class="label" text-anchor="end" style="fill:#a16a45">YOUR RECIPE LIBRARY</text>
+<text x="445" y="193" class="screenTitle" text-anchor="end">PEYMANEH</text><text x="445" y="219" class="small" text-anchor="end">Your recipes, all in one place</text>
+<rect x="52" y="246" width="396" height="55" rx="17" fill="#e9dfd2"/><circle cx="419" cy="272" r="8" stroke="#9b8877" stroke-width="2"/><path d="m425 278 7 7" stroke="#9b8877" stroke-width="2" stroke-linecap="round"/><text x="397" y="277" class="small" text-anchor="end">Search recipes and ingredients</text>
+<text x="445" y="352" class="section" text-anchor="end">Browse categories</text>
+<rect x="52" y="373" width="118" height="42" rx="14" fill="#e8dcd0"/><text x="111" y="399" class="small" text-anchor="middle">CAFE</text>
+<rect x="181" y="373" width="118" height="42" rx="14" fill="#e8dcd0"/><text x="240" y="399" class="small" text-anchor="middle">DRINKS</text>
+<rect x="310" y="373" width="138" height="42" rx="14" fill="#a96b45"/><text x="379" y="399" class="s" fill="#fff7ee" font-size="11" font-weight="700" text-anchor="middle">ALL RECIPES</text>
+<text x="445" y="470" class="section" text-anchor="end">Recipe collections</text>
+<rect x="52" y="490" width="396" height="145" rx="20" fill="#fffdf8" stroke="#e6dacd"/><rect x="67" y="506" width="112" height="113" rx="15" fill="#ead8c3"/><circle cx="123" cy="562" r="34" fill="#c48b5b"/><path d="M99 562c7-19 25-23 36-11 12 12 1 26-14 27-13 2-24-7-22-16Z" fill="#f7e8d0"/>
+<text x="430" y="548" class="cardTitle" text-anchor="end">CAFE RECIPES</text><text x="430" y="579" class="cardSub" text-anchor="end">Ingredients · Steps · Servings</text><rect x="304" y="594" width="126" height="23" rx="12" fill="#f1e6d9"/><text x="367" y="609" class="s" fill="#9d704d" font-size="9" font-weight="700" text-anchor="middle">RECIPE CARD</text>
+<rect x="52" y="653" width="396" height="145" rx="20" fill="#fffdf8" stroke="#e6dacd"/><rect x="67" y="669" width="112" height="113" rx="15" fill="#e7e3d2"/><circle cx="123" cy="725" r="34" fill="#b8c39e"/><path d="M107 703c16-17 38-2 31 19-6 19-25 26-34 8-5-10-3-19 3-27Z" fill="#edf0dc"/>
+<text x="430" y="711" class="cardTitle" text-anchor="end">EVERYDAY RECIPES</text><text x="430" y="742" class="cardSub" text-anchor="end">Find and organize quickly</text><rect x="304" y="757" width="126" height="23" rx="12" fill="#f1e6d9"/><text x="367" y="772" class="s" fill="#9d704d" font-size="9" font-weight="700" text-anchor="middle">MY COLLECTION</text>
+<path d="M52 822H448" stroke="#e2d6c9"/><g class="small" text-anchor="middle" style="font-size:10px"><text x="92" y="856">HOME</text><text x="205" y="856">SEARCH</text><text x="318" y="856">COLLECTIONS</text><text x="422" y="856">SETTINGS</text></g><g fill="#ad754f"><circle cx="92" cy="835" r="4"/><circle cx="205" cy="835" r="4"/><circle cx="318" cy="835" r="4"/><circle cx="422" cy="835" r="4"/></g>
+</g>
+<rect x="195" y="22" width="110" height="8" rx="4" fill="#302a26"/><circle cx="335" cy="26" r="6" fill="#272321"/>
+</g>
+<g transform="translate(365 700) rotate(4 110 65)" filter="url(#shadow)">
+<rect width="240" height="126" rx="20" fill="#211912" stroke="#d6a578" stroke-opacity=".5"/><text x="215" y="33" class="label" text-anchor="end" style="font-size:9px">BUILT FOR EVERY RECIPE</text><text x="215" y="67" class="s" text-anchor="end" fill="#fff3e5" font-size="15" font-weight="700">Ingredients, steps and servings</text><path d="M24 89H215" stroke="#d6a578" stroke-opacity=".28"/><text x="215" y="110" class="small" text-anchor="end" style="font-size:9px">SAVE · ORGANIZE · COOK</text>
+</g>
+<text x="82" y="1045" class="label" style="font-size:10px;fill:#9e8772">PEYMANEH / A PERSONAL RECIPE LIBRARY</text>
+</svg>
