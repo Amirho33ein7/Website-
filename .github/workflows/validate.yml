@@ -109,7 +109,7 @@ jobs:
           grep -Fq 'animation: raadReactorSpin 7s linear infinite' styles.css
           grep -Fq 'animation: raadReactorPulse 5s ease-out infinite' styles.css
           grep -Fq 'data-count="10"' /tmp/index-response.html
-          grep -Fq 'href="./sargozasht/"' /tmp/index-response.html
+          grep -Fq 'href="https://amirho33ein7.github.io/sargozasht/?utm_source=chatgpt.com"' /tmp/index-response.html
           grep -Fq 'visual-sargozasht' /tmp/index-response.html
           grep -Fq 'data-index="10"' /tmp/index-response.html
           grep -Fq 'PEYMANEH' /tmp/index-response.html
@@ -191,7 +191,7 @@ jobs:
                     peymanehLink: !!project10?.querySelector('a[href="https://amirho33ein7.github.io/peymaneh/"]'),
                     peymanehImageLoaded: !!image10 && image10.complete && image10.naturalWidth > 0,
                     peymanehVisualVisible: !!visual10 && visual10.getBoundingClientRect().width > 0 && visual10.getBoundingClientRect().height > 0,
-                    gameLaunchLink: !!project9?.querySelector('a[href="./sargozasht/"]'),
+                    gameLaunchLink: !!project9?.querySelector('a[href="https://amirho33ein7.github.io/sargozasht/?utm_source=chatgpt.com"]'),
                     summary10: [...document.querySelectorAll('[data-count]')].some(el => el.dataset.count === '10'),
                     sargozashtVisualVisible: !!visual9 && visual9.getBoundingClientRect().width > 0 && visual9.getBoundingClientRect().height > 0,
                     sargozashtCardVisible: !!card9 && card9.getBoundingClientRect().width > 0 && card9.getBoundingClientRect().height > 0 && getComputedStyle(card9).visibility !== 'hidden' && getComputedStyle(card9).display !== 'none' && Number(getComputedStyle(card9).opacity || 1) > 0,
