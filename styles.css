@@ -521,3 +521,42 @@ body {
   .peymaneh-actions .item-link { margin-top:20px; }
 }
 @media (prefers-reduced-motion:reduce) { .peymaneh-cover { transition:none; } }
+
+
+/* Accessibility: visible keyboard focus and a skip link without changing the visual layout. */
+:where(a, button):focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 220;
+  top: 12px;
+  inset-inline-start: 12px;
+  padding: 10px 15px;
+  border: 1px solid rgba(154, 240, 191, .45);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  transform: translateY(calc(-100% - 18px));
+  transition: transform .2s var(--ease);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Honour reduced-motion preferences across transitions as well as keyframe animations. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
