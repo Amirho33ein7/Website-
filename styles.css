@@ -1368,3 +1368,22 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-orbit-one { animation: none; }
 }
+
+
+/* Keep blurred hero lighting inside the viewport on tablet and mobile. */
+@media (max-width: 900px) {
+  .hero-glow-one {
+    width: 70vw;
+    height: 70vw;
+    right: 18vw;
+    top: 6vh;
+    filter: blur(22px);
+  }
+  .hero-glow-two {
+    width: 54vw;
+    height: 54vw;
+    left: 18vw;
+    bottom: -5vh;
+    filter: blur(22px);
+  }
+}
