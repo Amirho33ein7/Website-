@@ -191,6 +191,7 @@ jobs:
             try {
               for (const viewport of [
                 {name:'desktop', width:1440, height:900},
+                {name:'tablet', width:768, height:1024},
                 {name:'mobile', width:390, height:844},
               ]) {
                 const page = await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
@@ -292,6 +293,17 @@ jobs:
                     heroPanelExists: !!heroPanel,
                     heroPanelVisible: !!heroPanelRect && heroPanelRect.width > 0 && heroPanelRect.height > 0,
                     heroPanelArtExists: !!heroPanel?.querySelector('.hero-panel-art .hero-core'),
+                    heroOrbitSatelliteExists: !!heroPanel?.querySelector('.hero-orbit-satellite i'),
+                    heroOrbitPerspective: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-panel-art')).perspective : '',
+                    heroOrbitOuterName: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-orbit-one')).animationName : '',
+                    heroOrbitOuterDuration: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-orbit-one')).animationDuration : '',
+                    heroOrbitMiddleName: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-orbit-two')).animationName : '',
+                    heroOrbitMiddleDuration: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-orbit-two')).animationDuration : '',
+                    heroOrbitInnerName: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-orbit-three')).animationName : '',
+                    heroOrbitInnerDuration: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-orbit-three')).animationDuration : '',
+                    heroOrbitSatelliteName: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-orbit-satellite')).animationName : '',
+                    heroOrbitSatelliteDuration: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-orbit-satellite')).animationDuration : '',
+                    heroCoreAnimation: heroPanel ? getComputedStyle(heroPanel.querySelector('.hero-core')).animationName : '',
                     heroPanelStack: ['WEB','ANDROID','PYTHON'].every(label => heroPanel?.querySelector('.hero-panel-stack')?.textContent.includes(label)),
                     heroLayoutColumns,
                     projectCardSurface: items.length === 10 && items.every(el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 20),
@@ -347,6 +359,21 @@ jobs:
 
                 if (errors.length) throw new Error(viewport.name + ' runtime errors: ' + errors.join(' | '));
                 if (!state.heroPanelExists || !state.heroPanelVisible || !state.heroPanelArtExists || !state.heroPanelStack) throw new Error(viewport.name + ' new hero panel is missing or not visible');
+                if (!state.heroOrbitSatelliteExists || state.heroOrbitPerspective !== '940px' ||
+                    state.heroOrbitOuterName !== 'heroOrbitOuter' || state.heroOrbitOuterDuration !== '38s' ||
+                    state.heroOrbitMiddleName !== 'heroOrbitMiddle' || state.heroOrbitMiddleDuration !== '24s' ||
+                    state.heroOrbitInnerName !== 'heroOrbitInner' || state.heroOrbitInnerDuration !== '31s' ||
+                    state.heroOrbitSatelliteName !== 'heroOrbitSatellite' || state.heroOrbitSatelliteDuration !== '16s' ||
+                    state.heroCoreAnimation !== 'none') {
+                  throw new Error(viewport.name + ' hero orbit layers, timing, perspective, or fixed AM core are incorrect: ' + JSON.stringify({
+                    perspective:state.heroOrbitPerspective,
+                    outer:[state.heroOrbitOuterName,state.heroOrbitOuterDuration],
+                    middle:[state.heroOrbitMiddleName,state.heroOrbitMiddleDuration],
+                    inner:[state.heroOrbitInnerName,state.heroOrbitInnerDuration],
+                    satellite:[state.heroOrbitSatelliteName,state.heroOrbitSatelliteDuration],
+                    core:state.heroCoreAnimation
+                  }));
+                }
                 if (viewport.name === 'desktop' && state.heroLayoutColumns < 2) throw new Error('desktop hero did not render as a two-column composition');
                 if (viewport.name === 'mobile' && state.heroLayoutColumns !== 1) throw new Error('mobile hero did not collapse to one column');
                 if (!state.projectCardSurface || !state.projectCopySurface) throw new Error(viewport.name + ' editorial project card surfaces are missing');
@@ -376,6 +403,23 @@ jobs:
                   }));
                 }
                 if (!state.raadVisualVisible || !state.raadCardVisible) throw new Error(viewport.name + ' RAAD visual/card is not visible');
+                const satelliteStart = await page.evaluate(() => {
+                  const dot = document.querySelector('.hero-orbit-satellite i')?.getBoundingClientRect();
+                  const art = document.querySelector('.hero-panel-art')?.getBoundingClientRect();
+                  return dot && art ? {x:dot.left + dot.width / 2 - (art.left + art.width / 2),
+                    y:dot.top + dot.height / 2 - (art.top + art.height / 2)} : null;
+                });
+                await page.waitForTimeout(600);
+                const satelliteEnd = await page.evaluate(() => {
+                  const dot = document.querySelector('.hero-orbit-satellite i')?.getBoundingClientRect();
+                  const art = document.querySelector('.hero-panel-art')?.getBoundingClientRect();
+                  return dot && art ? {x:dot.left + dot.width / 2 - (art.left + art.width / 2),
+                    y:dot.top + dot.height / 2 - (art.top + art.height / 2)} : null;
+                });
+                const satelliteTravel = satelliteStart && satelliteEnd
+                  ? Math.hypot(satelliteEnd.x - satelliteStart.x, satelliteEnd.y - satelliteStart.y) : 0;
+                if (satelliteTravel < 3) throw new Error(viewport.name + ' hero satellite did not visibly orbit: ' + satelliteTravel + 'px');
+
                 if (state.overflow || state.badItems.length) throw new Error(viewport.name + ' horizontal overflow: ' + JSON.stringify({badItems:state.badItems,dimensions:state.overflowDimensions,details:state.overflowDetails,rootCandidates:state.rootCandidates,rootOverflowNodes:state.rootOverflowNodes}));
 
                 if (viewport.name === 'mobile') {
@@ -419,10 +463,14 @@ jobs:
                   raadInnerOrbit: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-inner-orbit')).animationDuration),
                   raadCoreGlow: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-core-glow')).animationDuration),
                   raadPulse: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-pulse')).animationDuration),
+                  heroOrbitNames: ['.hero-orbit-one','.hero-orbit-two','.hero-orbit-three','.hero-orbit-satellite']
+                    .map(selector => getComputedStyle(document.querySelector(selector)).animationName),
                   scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
                 }));
-                if (Math.max(motionDurations.menuTransition, motionDurations.buttonTransition, motionDurations.orbitAnimation,
-                  motionDurations.raadOuterOrbit, motionDurations.raadInnerOrbit, motionDurations.raadCoreGlow, motionDurations.raadPulse) > 0.001 || motionDurations.scrollBehavior !== 'auto') {
+                if (motionDurations.heroOrbitNames.some(name => name !== 'none') ||
+                    Math.max(motionDurations.menuTransition, motionDurations.buttonTransition, motionDurations.orbitAnimation,
+                      motionDurations.raadOuterOrbit, motionDurations.raadInnerOrbit, motionDurations.raadCoreGlow, motionDurations.raadPulse) > 0.001 ||
+                    motionDurations.scrollBehavior !== 'auto') {
                   throw new Error('reduced-motion preferences are not respected: ' + JSON.stringify(motionDurations));
                 }
                 console.log('reduced-motion: PASS');
