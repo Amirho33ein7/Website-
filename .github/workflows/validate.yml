@@ -159,6 +159,13 @@ jobs:
 
                 const state = await page.evaluate(() => {
                   const items = [...document.querySelectorAll('.timeline-item')];
+                  const projectCopySurface = items.length === 10 && items.every(el => {
+                    const copy = el.querySelector('.timeline-copy');
+                    return !!copy && parseFloat(getComputedStyle(copy).borderTopLeftRadius) >= 16;
+                  });
+                  const heroPanel = document.querySelector('.hero-panel');
+                  const heroPanelRect = heroPanel?.getBoundingClientRect();
+                  const heroLayoutColumns = getComputedStyle(document.querySelector('.hero-inner')).gridTemplateColumns.split(' ').length;
                   const project7 = document.querySelector('.timeline-item[data-index="07"]');
                   const visual7 = project7?.querySelector('.visual-rahhesab');
                   const card7 = project7?.querySelector('.rahhesab-card');
@@ -177,11 +184,57 @@ jobs:
                     const r = el.getBoundingClientRect();
                     return r.left < -2 || r.right > window.innerWidth + 2;
                   }).map(el => el.dataset.index);
+                  const rootCandidates = [...document.body.children, ...document.querySelectorAll('main > *, .intro-grid, .editorial, .intro-copy')].map(el => {
+                    const r = el.getBoundingClientRect();
+                    const style = getComputedStyle(el);
+                    return {
+                      selector: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' ? '.' + el.className.trim().replace(/\\s+/g,'.') : ''),
+                      left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width),
+                      scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, overflowX: style.overflowX,
+                      position: style.position, transform: style.transform
+                    };
+                  });
+                  const rootOverflowNodes = [...document.querySelectorAll('body *')].filter(el => {
+                    const r = el.getBoundingClientRect();
+                    if (r.left >= -2 && r.right <= window.innerWidth + 2) return false;
+                    let parent = el.parentElement;
+                    while (parent && parent !== document.body) {
+                      const overflowX = getComputedStyle(parent).overflowX;
+                      if (overflowX === 'hidden' || overflowX === 'clip' || overflowX === 'auto' || overflowX === 'scroll') return false;
+                      parent = parent.parentElement;
+                    }
+                    return true;
+                  }).slice(0,20).map(el => {
+                    const r = el.getBoundingClientRect();
+                    const style = getComputedStyle(el);
+                    return {
+                      selector: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' ? '.' + el.className.trim().replace(/\\s+/g,'.') : ''),
+                      left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width),
+                      position: style.position, transform: style.transform, whiteSpace: style.whiteSpace
+                    };
+                  });
+                  const overflowDetails = [...document.querySelectorAll('.hero, .hero-inner, .hero-copy, .hero-title, .hero-title em, .hero-panel, .hero-panel-bottom, .hero-panel-stack, .intro, .intro-grid, .editorial, .intro-copy, .timeline, .numbers, .contact')].map(el => {
+                    const r = el.getBoundingClientRect();
+                    const style = getComputedStyle(el);
+                    return {
+                      selector: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' ? '.' + el.className.trim().replace(/\\s+/g,'.') : ''),
+                      left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width),
+                      scrollWidth: el.scrollWidth, clientWidth: el.clientWidth,
+                      overflowX: style.overflowX, whiteSpace: style.whiteSpace, fontSize: style.fontSize
+                    };
+                  });
                   const visualRect = visual7?.getBoundingClientRect();
                   const cardRect = card7?.getBoundingClientRect();
                   const cardStyle = card7 ? getComputedStyle(card7) : null;
                   return {
                     title: document.title,
+                    heroPanelExists: !!heroPanel,
+                    heroPanelVisible: !!heroPanelRect && heroPanelRect.width > 0 && heroPanelRect.height > 0,
+                    heroPanelArtExists: !!heroPanel?.querySelector('.hero-panel-art .hero-core'),
+                    heroPanelStack: ['WEB','ANDROID','PYTHON'].every(label => heroPanel?.querySelector('.hero-panel-stack')?.textContent.includes(label)),
+                    heroLayoutColumns,
+                    projectCardSurface: items.length === 10 && items.every(el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 20),
+                    projectCopySurface,
                     skipLink: !!document.querySelector('.skip-link[href="#top"]'),
                     mainFocusable: document.querySelector('#top')?.getAttribute('tabindex') === '-1',
                     mainNavLabel: document.querySelector('.topnav')?.getAttribute('aria-label') === 'منوی اصلی',
@@ -217,11 +270,19 @@ jobs:
                     rahhesabVisualVisible: !!visualRect && visualRect.width > 0 && visualRect.height > 0,
                     rahhesabCardVisible: !!cardRect && cardRect.width > 0 && cardRect.height > 0 && cardStyle?.visibility !== 'hidden' && cardStyle?.display !== 'none' && Number(cardStyle?.opacity || 1) > 0,
                     overflow,
+                    overflowDimensions: {document:document.documentElement.scrollWidth, viewport:document.documentElement.clientWidth, body:document.body.scrollWidth},
+                    overflowDetails,
+                    rootCandidates,
+                    rootOverflowNodes,
                     badItems
                   };
                 });
 
                 if (errors.length) throw new Error(viewport.name + ' runtime errors: ' + errors.join(' | '));
+                if (!state.heroPanelExists || !state.heroPanelVisible || !state.heroPanelArtExists || !state.heroPanelStack) throw new Error(viewport.name + ' new hero panel is missing or not visible');
+                if (viewport.name === 'desktop' && state.heroLayoutColumns < 2) throw new Error('desktop hero did not render as a two-column composition');
+                if (viewport.name === 'mobile' && state.heroLayoutColumns !== 1) throw new Error('mobile hero did not collapse to one column');
+                if (!state.projectCardSurface || !state.projectCopySurface) throw new Error(viewport.name + ' editorial project card surfaces are missing');
                 if (!state.skipLink || !state.mainFocusable) throw new Error(viewport.name + ' skip link or focusable main landmark missing');
                 if (!state.mainNavLabel || !state.mobileNavIsLandmark || !state.mobileNavLabel || !state.mobileNavInitiallyHidden || !state.menuButtonControlsNav) throw new Error(viewport.name + ' navigation accessibility attributes are incomplete');
                 if (!state.decorativeVisualsHidden) throw new Error(viewport.name + ' decorative project visuals are exposed to assistive technology');
@@ -239,7 +300,7 @@ jobs:
                 if (!state.raadReactor || !state.raadReactorPulse) throw new Error(viewport.name + ' RAAD reactor / pulse effect missing');
                 if (state.raadReactorSpinDuration !== '7s' || state.raadReactorPulseDuration !== '5s') throw new Error(viewport.name + ' RAAD reactor animation timing is incorrect');
                 if (!state.raadVisualVisible || !state.raadCardVisible) throw new Error(viewport.name + ' RAAD visual/card is not visible');
-                if (state.overflow || state.badItems.length) throw new Error(viewport.name + ' horizontal overflow: ' + JSON.stringify(state.badItems));
+                if (state.overflow || state.badItems.length) throw new Error(viewport.name + ' horizontal overflow: ' + JSON.stringify({badItems:state.badItems,dimensions:state.overflowDimensions,details:state.overflowDetails,rootCandidates:state.rootCandidates,rootOverflowNodes:state.rootOverflowNodes}));
 
                 if (viewport.name === 'mobile') {
                   await page.locator('#menuBtn').click();
