@@ -184,6 +184,16 @@ jobs:
                     const r = el.getBoundingClientRect();
                     return r.left < -2 || r.right > window.innerWidth + 2;
                   }).map(el => el.dataset.index);
+                  const overflowDetails = [...document.querySelectorAll('.hero, .hero-inner, .hero-copy, .hero-title, .hero-title em, .hero-panel, .hero-panel-bottom, .hero-panel-stack, .timeline, .numbers, .contact')].map(el => {
+                    const r = el.getBoundingClientRect();
+                    const style = getComputedStyle(el);
+                    return {
+                      selector: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' ? '.' + el.className.trim().replace(/\\s+/g,'.') : ''),
+                      left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width),
+                      scrollWidth: el.scrollWidth, clientWidth: el.clientWidth,
+                      overflowX: style.overflowX, whiteSpace: style.whiteSpace, fontSize: style.fontSize
+                    };
+                  });
                   const visualRect = visual7?.getBoundingClientRect();
                   const cardRect = card7?.getBoundingClientRect();
                   const cardStyle = card7 ? getComputedStyle(card7) : null;
@@ -231,6 +241,8 @@ jobs:
                     rahhesabVisualVisible: !!visualRect && visualRect.width > 0 && visualRect.height > 0,
                     rahhesabCardVisible: !!cardRect && cardRect.width > 0 && cardRect.height > 0 && cardStyle?.visibility !== 'hidden' && cardStyle?.display !== 'none' && Number(cardStyle?.opacity || 1) > 0,
                     overflow,
+                    overflowDimensions: {document:document.documentElement.scrollWidth, viewport:document.documentElement.clientWidth, body:document.body.scrollWidth},
+                    overflowDetails,
                     badItems
                   };
                 });
@@ -257,7 +269,7 @@ jobs:
                 if (!state.raadReactor || !state.raadReactorPulse) throw new Error(viewport.name + ' RAAD reactor / pulse effect missing');
                 if (state.raadReactorSpinDuration !== '7s' || state.raadReactorPulseDuration !== '5s') throw new Error(viewport.name + ' RAAD reactor animation timing is incorrect');
                 if (!state.raadVisualVisible || !state.raadCardVisible) throw new Error(viewport.name + ' RAAD visual/card is not visible');
-                if (state.overflow || state.badItems.length) throw new Error(viewport.name + ' horizontal overflow: ' + JSON.stringify(state.badItems));
+                if (state.overflow || state.badItems.length) throw new Error(viewport.name + ' horizontal overflow: ' + JSON.stringify({badItems:state.badItems,dimensions:state.overflowDimensions,details:state.overflowDetails}));
 
                 if (viewport.name === 'mobile') {
                   await page.locator('#menuBtn').click();
