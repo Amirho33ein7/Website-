@@ -879,8 +879,8 @@ body {
 }
 .hero-orbit-satellite i {
   position: absolute;
-  top: -5px;
-  left: 50%;
+  top: 85%;
+  left: 85%;
   display: block;
   width: 10px;
   height: 10px;
