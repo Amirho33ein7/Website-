@@ -1475,9 +1475,6 @@ body {
   background: #ffc48d;
   box-shadow: 0 0 8px 2px rgba(255,196,141,.5), 0 0 16px rgba(255,196,141,.24);
 }
-.hero-core {
-  animation: heroCoreFloat 6s ease-in-out infinite;
-}
 @keyframes heroOrbitTwo {
   from { transform: rotateX(62deg) rotateZ(-24deg); }
   to { transform: rotateX(62deg) rotateZ(336deg); }
@@ -1485,10 +1482,6 @@ body {
 @keyframes heroOrbitThree {
   from { transform: rotateY(62deg) rotateZ(28deg); }
   to { transform: rotateY(62deg) rotateZ(-332deg); }
-}
-@keyframes heroCoreFloat {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
-  50% { transform: translate3d(0, -5px, 0) rotate(-8deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-orbit-one,

@@ -137,7 +137,10 @@ jobs:
           grep -Fq 'animation: heroOrbit 28s linear infinite' styles.css
           grep -Fq 'animation: heroOrbitTwo 22s linear infinite' styles.css
           grep -Fq 'animation: heroOrbitThree 18s linear infinite' styles.css
-          grep -Fq 'animation: heroCoreFloat 6s ease-in-out infinite' styles.css
+          if grep -Fq 'heroCoreFloat' styles.css; then
+            echo "The AM monogram must remain static while its orbit rings rotate."
+            exit 1
+          fi
           grep -Fq 'favicon-32x32.png' /tmp/index-response.html
           grep -Fq 'favicon-192x192.png' /tmp/index-response.html
           grep -Fq 'favicon.ico' /tmp/index-response.html
@@ -369,22 +372,29 @@ jobs:
                 });
 
                 const heroTransformsBefore = await page.evaluate(() =>
-                  ['.hero-orbit-one','.hero-orbit-two','.hero-orbit-three','.hero-core']
+                  ['.hero-orbit-one','.hero-orbit-two','.hero-orbit-three']
                     .map(selector => {
                       const el = document.querySelector(selector);
                       return el ? getComputedStyle(el).transform : null;
                     })
+                );
+                const heroCoreTransformBefore = await page.evaluate(() =>
+                  getComputedStyle(document.querySelector('.hero-core')).transform
                 );
                 await page.waitForTimeout(260);
                 const heroTransformsAfter = await page.evaluate(() =>
-                  ['.hero-orbit-one','.hero-orbit-two','.hero-orbit-three','.hero-core']
+                  ['.hero-orbit-one','.hero-orbit-two','.hero-orbit-three']
                     .map(selector => {
                       const el = document.querySelector(selector);
                       return el ? getComputedStyle(el).transform : null;
                     })
                 );
-                const heroMotionIsAdvancing = heroTransformsBefore.length === 4 &&
+                const heroCoreTransformAfter = await page.evaluate(() =>
+                  getComputedStyle(document.querySelector('.hero-core')).transform
+                );
+                const heroMotionIsAdvancing = heroTransformsBefore.length === 3 &&
                   heroTransformsBefore.every((value,index) => value && value !== 'none' && value !== heroTransformsAfter[index]);
+                const heroCoreIsStable = !!heroCoreTransformBefore && heroCoreTransformBefore === heroCoreTransformAfter;
 
                 if (errors.length) throw new Error(viewport.name + ' runtime errors: ' + errors.join(' | '));
                 if (!state.heroPanelExists || !state.heroPanelVisible || !state.heroPanelArtExists || !state.heroPanelStack) throw new Error(viewport.name + ' new hero panel is missing or not visible');
@@ -400,11 +410,11 @@ jobs:
                       motion.playState !== 'running' || !motion.marker)) {
                   throw new Error(viewport.name + ' hero orbital animation is missing or misconfigured: ' + JSON.stringify(state.heroOrbitMotion));
                 }
-                if (!state.heroCoreMotion || state.heroCoreMotion.name !== 'heroCoreFloat' ||
-                    state.heroCoreMotion.duration !== '6s' || state.heroCoreMotion.playState !== 'running' ||
-                    !heroMotionIsAdvancing) {
-                  throw new Error(viewport.name + ' hero core/orbit transforms are not advancing: ' + JSON.stringify({
-                    core:state.heroCoreMotion,before:heroTransformsBefore,after:heroTransformsAfter
+                if (!state.heroCoreMotion || state.heroCoreMotion.name !== 'none' ||
+                    !heroMotionIsAdvancing || !heroCoreIsStable) {
+                  throw new Error(viewport.name + ' orbit rings must rotate while the AM core stays still: ' + JSON.stringify({
+                    core:state.heroCoreMotion,coreTransformBefore:heroCoreTransformBefore,
+                    coreTransformAfter:heroCoreTransformAfter,before:heroTransformsBefore,after:heroTransformsAfter
                   }));
                 }
                 if (viewport.name === 'desktop' && state.heroLayoutColumns < 2) throw new Error('desktop hero did not render as a two-column composition');
@@ -482,12 +492,12 @@ jobs:
                   heroOrbitOne: parseFloat(getComputedStyle(document.querySelector('.hero-orbit-one')).animationDuration),
                   heroOrbitTwo: parseFloat(getComputedStyle(document.querySelector('.hero-orbit-two')).animationDuration),
                   heroOrbitThree: parseFloat(getComputedStyle(document.querySelector('.hero-orbit-three')).animationDuration),
-                  heroCoreFloat: parseFloat(getComputedStyle(document.querySelector('.hero-core')).animationDuration),
                   scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
                 }));
                 if (Math.max(motionDurations.menuTransition, motionDurations.buttonTransition, motionDurations.orbitAnimation,
                   motionDurations.raadOuterOrbit, motionDurations.raadInnerOrbit, motionDurations.raadCoreGlow, motionDurations.raadPulse,
-                  motionDurations.heroOrbitOne, motionDurations.heroOrbitTwo, motionDurations.heroOrbitThree, motionDurations.heroCoreFloat) > 0.001 || motionDurations.scrollBehavior !== 'auto') {
+                  motionDurations.heroOrbitOne, motionDurations.heroOrbitTwo, motionDurations.heroOrbitThree) > 0.001 ||
+                  motionDurations.scrollBehavior !== 'auto') {
                   throw new Error('reduced-motion preferences are not respected: ' + JSON.stringify(motionDurations));
                 }
                 console.log('reduced-motion: PASS');
