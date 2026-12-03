@@ -159,6 +159,10 @@ jobs:
 
                 const state = await page.evaluate(() => {
                   const items = [...document.querySelectorAll('.timeline-item')];
+                  const projectCopySurface = items.length === 10 && items.every(el => {
+                    const copy = el.querySelector('.timeline-copy');
+                    return !!copy && parseFloat(getComputedStyle(copy).borderTopLeftRadius) >= 16;
+                  });
                   const heroPanel = document.querySelector('.hero-panel');
                   const heroPanelRect = heroPanel?.getBoundingClientRect();
                   const heroLayoutColumns = getComputedStyle(document.querySelector('.hero-inner')).gridTemplateColumns.split(' ').length;
@@ -191,7 +195,7 @@ jobs:
                     heroPanelStack: ['WEB','ANDROID','PYTHON'].every(label => heroPanel?.querySelector('.hero-panel-stack')?.textContent.includes(label)),
                     heroLayoutColumns,
                     projectCardSurface: items.length === 10 && items.every(el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 20),
-                    projectCopySurface: items.length === 10 && items.every(el => parseFloat(getComputedStyle(el).querySelector('.timeline-copy') ? getComputedStyle(el.querySelector('.timeline-copy')).borderTopLeftRadius : 0) >= 16),
+                    projectCopySurface,
                     skipLink: !!document.querySelector('.skip-link[href="#top"]'),
                     mainFocusable: document.querySelector('#top')?.getAttribute('tabindex') === '-1',
                     mainNavLabel: document.querySelector('.topnav')?.getAttribute('aria-label') === 'منوی اصلی',
