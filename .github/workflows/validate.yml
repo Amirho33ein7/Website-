@@ -134,6 +134,10 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:8080/apple-touch-icon.png >/tmp/apple-touch-icon.png
           grep -Fq 'Amirhossein' /tmp/index-response.html
           grep -Fq 'favicon.svg?v=20261203-am-monogram' /tmp/index-response.html
+          grep -Fq 'animation: heroOrbit 28s linear infinite' styles.css
+          grep -Fq 'animation: heroOrbitTwo 22s linear infinite' styles.css
+          grep -Fq 'animation: heroOrbitThree 18s linear infinite' styles.css
+          grep -Fq 'animation: heroCoreFloat 6s ease-in-out infinite' styles.css
           grep -Fq 'favicon-32x32.png' /tmp/index-response.html
           grep -Fq 'favicon-192x192.png' /tmp/index-response.html
           grep -Fq 'favicon.ico' /tmp/index-response.html
@@ -226,6 +230,18 @@ jobs:
                   });
                   const heroPanel = document.querySelector('.hero-panel');
                   const heroPanelRect = heroPanel?.getBoundingClientRect();
+                  const heroOrbitElements = heroPanel ? [...heroPanel.querySelectorAll('.hero-orbit')] : [];
+                  const heroOrbitMotion = heroOrbitElements.map(el => {
+                    const style = getComputedStyle(el);
+                    return {
+                      name:style.animationName,
+                      duration:style.animationDuration,
+                      playState:style.animationPlayState,
+                      marker:getComputedStyle(el,'::after').content !== 'none'
+                    };
+                  });
+                  const heroCore = heroPanel?.querySelector('.hero-core');
+                  const heroCoreStyle = heroCore ? getComputedStyle(heroCore) : null;
                   const heroLayoutColumns = getComputedStyle(document.querySelector('.hero-inner')).gridTemplateColumns.split(' ').length;
                   const project7 = document.querySelector('.timeline-item[data-index="07"]');
                   const visual7 = project7?.querySelector('.visual-rahhesab');
@@ -293,6 +309,13 @@ jobs:
                     heroPanelVisible: !!heroPanelRect && heroPanelRect.width > 0 && heroPanelRect.height > 0,
                     heroPanelArtExists: !!heroPanel?.querySelector('.hero-panel-art .hero-core'),
                     heroPanelStack: ['WEB','ANDROID','PYTHON'].every(label => heroPanel?.querySelector('.hero-panel-stack')?.textContent.includes(label)),
+                    heroOrbitCount: heroOrbitElements.length,
+                    heroOrbitMotion,
+                    heroCoreMotion: heroCoreStyle ? {
+                      name:heroCoreStyle.animationName,
+                      duration:heroCoreStyle.animationDuration,
+                      playState:heroCoreStyle.animationPlayState
+                    } : null,
                     heroLayoutColumns,
                     projectCardSurface: items.length === 10 && items.every(el => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 20),
                     projectCopySurface,
@@ -345,8 +368,45 @@ jobs:
                   };
                 });
 
+                const heroTransformsBefore = await page.evaluate(() =>
+                  ['.hero-orbit-one','.hero-orbit-two','.hero-orbit-three','.hero-core']
+                    .map(selector => {
+                      const el = document.querySelector(selector);
+                      return el ? getComputedStyle(el).transform : null;
+                    })
+                );
+                await page.waitForTimeout(260);
+                const heroTransformsAfter = await page.evaluate(() =>
+                  ['.hero-orbit-one','.hero-orbit-two','.hero-orbit-three','.hero-core']
+                    .map(selector => {
+                      const el = document.querySelector(selector);
+                      return el ? getComputedStyle(el).transform : null;
+                    })
+                );
+                const heroMotionIsAdvancing = heroTransformsBefore.length === 4 &&
+                  heroTransformsBefore.every((value,index) => value && value !== 'none' && value !== heroTransformsAfter[index]);
+
                 if (errors.length) throw new Error(viewport.name + ' runtime errors: ' + errors.join(' | '));
                 if (!state.heroPanelExists || !state.heroPanelVisible || !state.heroPanelArtExists || !state.heroPanelStack) throw new Error(viewport.name + ' new hero panel is missing or not visible');
+                const expectedHeroOrbits = [
+                  {name:'heroOrbit',duration:'28s'},
+                  {name:'heroOrbitTwo',duration:'22s'},
+                  {name:'heroOrbitThree',duration:'18s'}
+                ];
+                if (state.heroOrbitCount !== 3 || state.heroOrbitMotion.length !== 3 ||
+                    state.heroOrbitMotion.some((motion,index) =>
+                      motion.name !== expectedHeroOrbits[index].name ||
+                      motion.duration !== expectedHeroOrbits[index].duration ||
+                      motion.playState !== 'running' || !motion.marker)) {
+                  throw new Error(viewport.name + ' hero orbital animation is missing or misconfigured: ' + JSON.stringify(state.heroOrbitMotion));
+                }
+                if (!state.heroCoreMotion || state.heroCoreMotion.name !== 'heroCoreFloat' ||
+                    state.heroCoreMotion.duration !== '6s' || state.heroCoreMotion.playState !== 'running' ||
+                    !heroMotionIsAdvancing) {
+                  throw new Error(viewport.name + ' hero core/orbit transforms are not advancing: ' + JSON.stringify({
+                    core:state.heroCoreMotion,before:heroTransformsBefore,after:heroTransformsAfter
+                  }));
+                }
                 if (viewport.name === 'desktop' && state.heroLayoutColumns < 2) throw new Error('desktop hero did not render as a two-column composition');
                 if (viewport.name === 'mobile' && state.heroLayoutColumns !== 1) throw new Error('mobile hero did not collapse to one column');
                 if (!state.projectCardSurface || !state.projectCopySurface) throw new Error(viewport.name + ' editorial project card surfaces are missing');
@@ -419,10 +479,15 @@ jobs:
                   raadInnerOrbit: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-inner-orbit')).animationDuration),
                   raadCoreGlow: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-core-glow')).animationDuration),
                   raadPulse: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-pulse')).animationDuration),
+                  heroOrbitOne: parseFloat(getComputedStyle(document.querySelector('.hero-orbit-one')).animationDuration),
+                  heroOrbitTwo: parseFloat(getComputedStyle(document.querySelector('.hero-orbit-two')).animationDuration),
+                  heroOrbitThree: parseFloat(getComputedStyle(document.querySelector('.hero-orbit-three')).animationDuration),
+                  heroCoreFloat: parseFloat(getComputedStyle(document.querySelector('.hero-core')).animationDuration),
                   scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
                 }));
                 if (Math.max(motionDurations.menuTransition, motionDurations.buttonTransition, motionDurations.orbitAnimation,
-                  motionDurations.raadOuterOrbit, motionDurations.raadInnerOrbit, motionDurations.raadCoreGlow, motionDurations.raadPulse) > 0.001 || motionDurations.scrollBehavior !== 'auto') {
+                  motionDurations.raadOuterOrbit, motionDurations.raadInnerOrbit, motionDurations.raadCoreGlow, motionDurations.raadPulse,
+                  motionDurations.heroOrbitOne, motionDurations.heroOrbitTwo, motionDurations.heroOrbitThree, motionDurations.heroCoreFloat) > 0.001 || motionDurations.scrollBehavior !== 'auto') {
                   throw new Error('reduced-motion preferences are not respected: ' + JSON.stringify(motionDurations));
                 }
                 console.log('reduced-motion: PASS');

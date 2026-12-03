@@ -1419,3 +1419,82 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Hero identity animation: three distinct orbital paths with visible light nodes. */
+.hero-panel-art {
+  perspective: 880px;
+  transform-style: preserve-3d;
+}
+.hero-orbit {
+  transform-style: preserve-3d;
+}
+.hero-orbit::after {
+  content: "";
+  position: absolute;
+  display: block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgba(226,255,242,.85);
+  border-radius: 50%;
+  background: #a7f3c7;
+  box-shadow: 0 0 8px 2px rgba(167,243,199,.55), 0 0 20px rgba(167,243,199,.3);
+  pointer-events: none;
+}
+.hero-orbit-one {
+  animation: heroOrbit 28s linear infinite;
+}
+.hero-orbit-one::after {
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.hero-orbit-two {
+  animation: heroOrbitTwo 22s linear infinite;
+  box-shadow: 0 0 28px rgba(139,200,255,.035);
+}
+.hero-orbit-two::after {
+  top: 50%;
+  right: -4px;
+  width: 7px;
+  height: 7px;
+  border-color: rgba(224,243,255,.9);
+  background: #8bc8ff;
+  box-shadow: 0 0 8px 2px rgba(139,200,255,.58), 0 0 18px rgba(139,200,255,.3);
+  transform: translateY(-50%);
+}
+.hero-orbit-three {
+  animation: heroOrbitThree 18s linear infinite;
+  box-shadow: 0 0 24px rgba(255,196,141,.035);
+}
+.hero-orbit-three::after {
+  left: 17%;
+  bottom: 12%;
+  width: 6px;
+  height: 6px;
+  border-color: rgba(255,236,215,.9);
+  background: #ffc48d;
+  box-shadow: 0 0 8px 2px rgba(255,196,141,.5), 0 0 16px rgba(255,196,141,.24);
+}
+.hero-core {
+  animation: heroCoreFloat 6s ease-in-out infinite;
+}
+@keyframes heroOrbitTwo {
+  from { transform: rotateX(62deg) rotateZ(-24deg); }
+  to { transform: rotateX(62deg) rotateZ(336deg); }
+}
+@keyframes heroOrbitThree {
+  from { transform: rotateY(62deg) rotateZ(28deg); }
+  to { transform: rotateY(62deg) rotateZ(-332deg); }
+}
+@keyframes heroCoreFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+  50% { transform: translate3d(0, -5px, 0) rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-orbit-one,
+  .hero-orbit-two,
+  .hero-orbit-three,
+  .hero-core {
+    animation: none;
+  }
+}
