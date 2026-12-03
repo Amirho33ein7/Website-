@@ -382,7 +382,7 @@ body {
 }
 
 
-/* RAAD abstract energy reactor: continuous rotation with a visible light pulse every five seconds. */
+/* RAAD energy reactor: independent SVG orbits keep the core stable while both rings rotate. */
 .raad-reactor-bay {
   position: relative;
   display: grid;
@@ -390,7 +390,6 @@ body {
   height: 82px;
   margin: 7px -7px 12px;
   overflow: hidden;
-  perspective: 680px;
   border-bottom: 1px solid rgba(112, 231, 255, .12);
   background: radial-gradient(ellipse at 50% 50%, rgba(70, 190, 255, .11), transparent 68%);
 }
@@ -399,8 +398,6 @@ body {
   width: 100%;
   max-width: 290px;
   aspect-ratio: 400 / 110;
-  transform-style: preserve-3d;
-  animation: raadReactorSpin 7s linear infinite;
 }
 .raad-reactor-svg {
   display: block;
@@ -409,6 +406,22 @@ body {
   overflow: visible;
   filter: drop-shadow(0 4px 15px rgba(28, 157, 205, .26));
 }
+.raad-reactor-outer-orbit,
+.raad-reactor-inner-orbit {
+  transform-box: view-box;
+  transform-origin: center;
+  will-change: transform;
+}
+.raad-reactor-outer-orbit {
+  animation: raadReactorOuterOrbit 26s linear infinite;
+}
+.raad-reactor-inner-orbit {
+  animation: raadReactorInnerOrbit 18s linear infinite;
+}
+.raad-reactor-core-glow {
+  opacity: .78;
+  animation: raadReactorGlow 4.2s ease-in-out infinite;
+}
 .raad-reactor-pulse {
   transform-box: fill-box;
   transform-origin: center;
@@ -416,9 +429,17 @@ body {
   opacity: 0;
   animation: raadReactorPulse 5s ease-out infinite;
 }
-@keyframes raadReactorSpin {
-  from { transform: rotateY(0deg) rotateZ(-2deg); }
-  to { transform: rotateY(360deg) rotateZ(-2deg); }
+@keyframes raadReactorOuterOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes raadReactorInnerOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+@keyframes raadReactorGlow {
+  0%, 100% { opacity: .78; }
+  50% { opacity: 1; }
 }
 @keyframes raadReactorPulse {
   0%, 78% { transform: scale(.25); opacity: 0; }
@@ -437,8 +458,11 @@ body {
   .raad-footer { padding-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .raad-reactor-rotor,
+  .raad-reactor-outer-orbit,
+  .raad-reactor-inner-orbit,
+  .raad-reactor-core-glow,
   .raad-reactor-pulse { animation: none; }
+  .raad-reactor-core-glow { opacity: .78; }
   .raad-reactor-pulse { opacity: 0; }
 }
 

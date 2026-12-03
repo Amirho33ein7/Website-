@@ -308,7 +308,7 @@
             <div class="raad-orbit raad-orbit-two"></div>
             <div class="raad-card">
               <div class="raad-top"><span>CALL OF DUTY: MOBILE</span><span>08</span></div>
-              <div class="raad-reactor-bay" role="img" aria-label="هستهٔ انرژی علمی‌تخیلی با چرخش سه‌بعدی و پالس نور هر پنج ثانیه">
+              <div class="raad-reactor-bay" role="img" aria-label="حلقه‌های چرخان هستهٔ انرژی و پالس نور هر پنج ثانیه">
                 <div class="raad-reactor-rotor">
                   <svg class="raad-reactor-svg" viewBox="0 0 400 110" aria-hidden="true" focusable="false">
                     <defs>
@@ -327,21 +327,27 @@
                         <feGaussianBlur stdDeviation="3"/>
                       </filter>
                     </defs>
-                    <ellipse cx="200" cy="55" rx="150" ry="28" fill="none" stroke="#3d94c5" stroke-opacity=".42" stroke-width="1.5"/>
-                    <ellipse cx="200" cy="55" rx="112" ry="39" fill="none" stroke="#72eaff" stroke-opacity=".58" stroke-width="1.6" transform="rotate(-21 200 55)"/>
-                    <ellipse cx="200" cy="55" rx="112" ry="39" fill="none" stroke="#4b8dd8" stroke-opacity=".75" stroke-width="2" transform="rotate(21 200 55)"/>
-                    <ellipse cx="200" cy="55" rx="61" ry="48" fill="none" stroke="url(#raadCoreRing)" stroke-width="3" transform="rotate(-32 200 55)"/>
-                    <ellipse cx="200" cy="55" rx="61" ry="48" fill="none" stroke="#85eeff" stroke-opacity=".76" stroke-width="2" transform="rotate(32 200 55)"/>
-                    <circle cx="200" cy="55" r="45" fill="url(#raadCoreGlow)" filter="url(#raadCoreBlur)"/>
-                    <path d="M200 22 L224 40 L224 68 L200 88 L176 68 L176 40 Z" fill="#0c2b45" stroke="#93f3ff" stroke-width="2"/>
-                    <path d="M200 28 L217 42 L217 64 L200 81 L183 64 L183 42 Z" fill="#1e8dc4" stroke="#69e8ff" stroke-width="1.5"/>
-                    <path d="M200 35 L210 45 L210 61 L200 72 L190 61 L190 45 Z" fill="#c9fdff" opacity=".92"/>
-                    <circle cx="200" cy="55" r="7" fill="#fff"/>
-                    <path d="M155 55 L170 55 M230 55 L245 55 M200 7 L200 18 M200 92 L200 103" stroke="#83eaff" stroke-width="2" stroke-linecap="round"/>
-                    <circle cx="142" cy="55" r="3" fill="#85eaff"/>
-                    <circle cx="258" cy="55" r="3" fill="#85eaff"/>
-                    <circle cx="200" cy="7" r="2.5" fill="#c4fcff"/>
-                    <circle cx="200" cy="103" r="2.5" fill="#c4fcff"/>
+                    <g class="raad-reactor-outer-orbit">
+                      <ellipse cx="200" cy="55" rx="150" ry="28" fill="none" stroke="#3d94c5" stroke-opacity=".42" stroke-width="1.5"/>
+                      <ellipse cx="200" cy="55" rx="112" ry="39" fill="none" stroke="#72eaff" stroke-opacity=".58" stroke-width="1.6" transform="rotate(-21 200 55)"/>
+                      <ellipse cx="200" cy="55" rx="112" ry="39" fill="none" stroke="#4b8dd8" stroke-opacity=".75" stroke-width="2" transform="rotate(21 200 55)"/>
+                    </g>
+                    <g class="raad-reactor-inner-orbit">
+                      <ellipse cx="200" cy="55" rx="61" ry="48" fill="none" stroke="url(#raadCoreRing)" stroke-width="3" transform="rotate(-32 200 55)"/>
+                      <ellipse cx="200" cy="55" rx="61" ry="48" fill="none" stroke="#85eeff" stroke-opacity=".76" stroke-width="2" transform="rotate(32 200 55)"/>
+                    </g>
+                    <circle class="raad-reactor-core-glow" cx="200" cy="55" r="45" fill="url(#raadCoreGlow)" filter="url(#raadCoreBlur)"/>
+                    <g class="raad-reactor-core">
+                      <path d="M200 22 L224 40 L224 68 L200 88 L176 68 L176 40 Z" fill="#0c2b45" stroke="#93f3ff" stroke-width="2"/>
+                      <path d="M200 28 L217 42 L217 64 L200 81 L183 64 L183 42 Z" fill="#1e8dc4" stroke="#69e8ff" stroke-width="1.5"/>
+                      <path d="M200 35 L210 45 L210 61 L200 72 L190 61 L190 45 Z" fill="#c9fdff" opacity=".92"/>
+                      <circle cx="200" cy="55" r="7" fill="#fff"/>
+                      <path d="M155 55 L170 55 M230 55 L245 55 M200 7 L200 18 M200 92 L200 103" stroke="#83eaff" stroke-width="2" stroke-linecap="round"/>
+                      <circle cx="142" cy="55" r="3" fill="#85eaff"/>
+                      <circle cx="258" cy="55" r="3" fill="#85eaff"/>
+                      <circle cx="200" cy="7" r="2.5" fill="#c4fcff"/>
+                      <circle cx="200" cy="103" r="2.5" fill="#c4fcff"/>
+                    </g>
                     <circle class="raad-reactor-pulse" cx="200" cy="55" r="20" fill="none" stroke="#c5fcff" stroke-width="2"/>
                   </svg>
                 </div>

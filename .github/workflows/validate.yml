@@ -106,7 +106,10 @@ jobs:
           grep -Fq 'Rank Analysis And Dashboard' /tmp/index-response.html
           grep -Fq 'داشبورد تحلیل رنک' /tmp/index-response.html
           grep -Fq 'class="raad-reactor-svg"' /tmp/index-response.html
-          grep -Fq 'animation: raadReactorSpin 7s linear infinite' styles.css
+          grep -Fq 'class="raad-reactor-outer-orbit"' /tmp/index-response.html
+          grep -Fq 'class="raad-reactor-inner-orbit"' /tmp/index-response.html
+          grep -Fq 'animation: raadReactorOuterOrbit 26s linear infinite' styles.css
+          grep -Fq 'animation: raadReactorInnerOrbit 18s linear infinite' styles.css
           grep -Fq 'animation: raadReactorPulse 5s ease-out infinite' styles.css
           grep -Fq 'data-count="10"' /tmp/index-response.html
           grep -Fq 'href="https://amirho33ein7.github.io/sargozasht/"' /tmp/index-response.html
@@ -262,7 +265,13 @@ jobs:
                     raadPersianMeaning: !!expansion8?.querySelector('.raad-expansion-meaning') && expansion8.querySelector('.raad-expansion-meaning').textContent.includes('داشبورد تحلیل رنک'),
                     obsoleteVpnNotice: /EXCLUDED BY REQUEST|این repository عمداً در Portfolio نمایش داده نمی‌شود|amirvpn/i.test(document.body.innerText),
                     raadReactor: !!project8?.querySelector('.raad-reactor-svg'),
-                    raadReactorSpinDuration: project8?.querySelector('.raad-reactor-rotor') ? getComputedStyle(project8.querySelector('.raad-reactor-rotor')).animationDuration : '',
+                    raadOuterOrbit: !!project8?.querySelector('.raad-reactor-outer-orbit'),
+                    raadInnerOrbit: !!project8?.querySelector('.raad-reactor-inner-orbit'),
+                    raadOuterOrbitName: project8?.querySelector('.raad-reactor-outer-orbit') ? getComputedStyle(project8.querySelector('.raad-reactor-outer-orbit')).animationName : '',
+                    raadOuterOrbitDuration: project8?.querySelector('.raad-reactor-outer-orbit') ? getComputedStyle(project8.querySelector('.raad-reactor-outer-orbit')).animationDuration : '',
+                    raadInnerOrbitName: project8?.querySelector('.raad-reactor-inner-orbit') ? getComputedStyle(project8.querySelector('.raad-reactor-inner-orbit')).animationName : '',
+                    raadInnerOrbitDuration: project8?.querySelector('.raad-reactor-inner-orbit') ? getComputedStyle(project8.querySelector('.raad-reactor-inner-orbit')).animationDuration : '',
+                    raadCoreGlowDuration: project8?.querySelector('.raad-reactor-core-glow') ? getComputedStyle(project8.querySelector('.raad-reactor-core-glow')).animationDuration : '',
                     raadReactorPulseDuration: project8?.querySelector('.raad-reactor-pulse') ? getComputedStyle(project8.querySelector('.raad-reactor-pulse')).animationDuration : '',
                     raadReactorPulse: !!project8?.querySelector('.raad-reactor-pulse'),
                     raadVisualVisible: !!visual8 && visual8.getBoundingClientRect().width > 0 && visual8.getBoundingClientRect().height > 0,
@@ -297,8 +306,17 @@ jobs:
                 if (!state.sargozashtVisualVisible || !state.sargozashtCardVisible) throw new Error(viewport.name + ' Sargozasht visual/card is not visible');
                 if (!state.raadExpansionVisible || !state.raadEnglishExpansion || !state.raadPersianMeaning) throw new Error(viewport.name + ' RAAD expansion / Persian meaning missing');
                 if (state.obsoleteVpnNotice) throw new Error(viewport.name + ' obsolete amirvpn notice still appears');
-                if (!state.raadReactor || !state.raadReactorPulse) throw new Error(viewport.name + ' RAAD reactor / pulse effect missing');
-                if (state.raadReactorSpinDuration !== '7s' || state.raadReactorPulseDuration !== '5s') throw new Error(viewport.name + ' RAAD reactor animation timing is incorrect');
+                if (!state.raadReactor || !state.raadReactorPulse || !state.raadOuterOrbit || !state.raadInnerOrbit) throw new Error(viewport.name + ' RAAD reactor / independent orbit layers are missing');
+                if (state.raadOuterOrbitName !== 'raadReactorOuterOrbit' || state.raadOuterOrbitDuration !== '26s' ||
+                    state.raadInnerOrbitName !== 'raadReactorInnerOrbit' || state.raadInnerOrbitDuration !== '18s' ||
+                    state.raadCoreGlowDuration !== '4.2s' || state.raadReactorPulseDuration !== '5s') {
+                  throw new Error(viewport.name + ' RAAD orbit, core glow, or pulse timing is incorrect: ' + JSON.stringify({
+                    outer:[state.raadOuterOrbitName,state.raadOuterOrbitDuration],
+                    inner:[state.raadInnerOrbitName,state.raadInnerOrbitDuration],
+                    glow:state.raadCoreGlowDuration,
+                    pulse:state.raadReactorPulseDuration
+                  }));
+                }
                 if (!state.raadVisualVisible || !state.raadCardVisible) throw new Error(viewport.name + ' RAAD visual/card is not visible');
                 if (state.overflow || state.badItems.length) throw new Error(viewport.name + ' horizontal overflow: ' + JSON.stringify({badItems:state.badItems,dimensions:state.overflowDimensions,details:state.overflowDetails,rootCandidates:state.rootCandidates,rootOverflowNodes:state.rootOverflowNodes}));
 
@@ -339,9 +357,14 @@ jobs:
                   menuTransition: parseFloat(getComputedStyle(document.querySelector('.mobile-nav')).transitionDuration),
                   buttonTransition: parseFloat(getComputedStyle(document.querySelector('.pill')).transitionDuration),
                   orbitAnimation: parseFloat(getComputedStyle(document.querySelector('.sargozasht-orbit-wide')).animationDuration),
+                  raadOuterOrbit: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-outer-orbit')).animationDuration),
+                  raadInnerOrbit: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-inner-orbit')).animationDuration),
+                  raadCoreGlow: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-core-glow')).animationDuration),
+                  raadPulse: parseFloat(getComputedStyle(document.querySelector('.raad-reactor-pulse')).animationDuration),
                   scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
                 }));
-                if (Math.max(motionDurations.menuTransition, motionDurations.buttonTransition, motionDurations.orbitAnimation) > 0.001 || motionDurations.scrollBehavior !== 'auto') {
+                if (Math.max(motionDurations.menuTransition, motionDurations.buttonTransition, motionDurations.orbitAnimation,
+                  motionDurations.raadOuterOrbit, motionDurations.raadInnerOrbit, motionDurations.raadCoreGlow, motionDurations.raadPulse) > 0.001 || motionDurations.scrollBehavior !== 'auto') {
                   throw new Error('reduced-motion preferences are not respected: ' + JSON.stringify(motionDurations));
                 }
                 console.log('reduced-motion: PASS');
