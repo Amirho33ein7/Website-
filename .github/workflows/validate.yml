@@ -384,7 +384,7 @@ jobs:
                     })
                 );
                 const heroMotionIsAdvancing = heroTransformsBefore.length === 4 &&
-                  heroTransformsBefore.some((value,index) => value !== heroTransformsAfter[index]);
+                  heroTransformsBefore.every((value,index) => value && value !== 'none' && value !== heroTransformsAfter[index]);
 
                 if (errors.length) throw new Error(viewport.name + ' runtime errors: ' + errors.join(' | '));
                 if (!state.heroPanelExists || !state.heroPanelVisible || !state.heroPanelArtExists || !state.heroPanelStack) throw new Error(viewport.name + ' new hero panel is missing or not visible');
