@@ -149,6 +149,17 @@ jobs:
           grep -Fq 'ghandchand' /tmp/index-response.html
           grep -Fq 'ario-game' /tmp/index-response.html
           grep -Fq 'amirbot' /tmp/index-response.html
+          grep -Fq 'AMIRFACTS / TELEGRAM BOT' /tmp/index-response.html
+          grep -Fq 'class="amfacts-fact-card"' /tmp/index-response.html
+          grep -Fq 'class="amfacts-orbit amfacts-orbit--outer"' /tmp/index-response.html
+          grep -Fq 'WIKIPEDIA' /tmp/index-response.html
+          grep -Fq 'WIKIDATA' /tmp/index-response.html
+          grep -Fq 'WORLD BANK' /tmp/index-response.html
+          grep -Fq 'NO-REPEAT FILTER' /tmp/index-response.html
+          grep -Fq 'SQLite' /tmp/index-response.html
+          grep -Fq 'amFactsOrbitOuter 34s linear infinite' styles.css
+          grep -Fq 'amFactsOrbitMiddle 25s linear infinite reverse' styles.css
+          grep -Fq 'amFactsOrbitInner 18s linear infinite' styles.css
           grep -Fq 'food-delivery-python' /tmp/index-response.html
           grep -Fq 'benzine-fuel-level-checker' /tmp/index-response.html
           grep -Fq 'kalorichand' /tmp/index-response.html
@@ -245,6 +256,12 @@ jobs:
                   });
                   const heroCore = heroPanel?.querySelector('.hero-core');
                   const heroCoreStyle = heroCore ? getComputedStyle(heroCore) : null;
+                  const project3 = document.querySelector('.timeline-item[data-index="03"]');
+                  const visual3 = project3?.querySelector('.visual-amirbot');
+                  const factCard3 = visual3?.querySelector('.amfacts-fact-card');
+                  const orbitElements3 = visual3 ? [...visual3.querySelectorAll('.amfacts-orbit')] : [];
+                  const topicText3 = visual3?.querySelector('.amfacts-topics')?.textContent || '';
+                  const sourceText3 = visual3?.querySelector('.amfacts-source-list')?.textContent || '';
                   const heroLayoutColumns = getComputedStyle(document.querySelector('.hero-inner')).gridTemplateColumns.split(' ').length;
                   const project7 = document.querySelector('.timeline-item[data-index="07"]');
                   const visual7 = project7?.querySelector('.visual-rahhesab');
@@ -312,6 +329,18 @@ jobs:
                     heroPanelVisible: !!heroPanelRect && heroPanelRect.width > 0 && heroPanelRect.height > 0,
                     heroPanelArtExists: !!heroPanel?.querySelector('.hero-panel-art .hero-core'),
                     heroPanelStack: ['WEB','ANDROID','PYTHON'].every(label => heroPanel?.querySelector('.hero-panel-stack')?.textContent.includes(label)),
+                    amirbotVisualVisible: !!visual3 && visual3.getBoundingClientRect().width > 0 && visual3.getBoundingClientRect().height > 0,
+                    amirbotFactCardVisible: !!factCard3 && factCard3.getBoundingClientRect().width > 0 && factCard3.getBoundingClientRect().height > 0 &&
+                      getComputedStyle(factCard3).visibility !== 'hidden' && getComputedStyle(factCard3).display !== 'none',
+                    amirbotOrbitMotion: orbitElements3.map(el => {
+                      const style = getComputedStyle(el);
+                      return {name:style.animationName,duration:style.animationDuration,playState:style.animationPlayState};
+                    }),
+                    amirbotTopics: ['دانستنی','فضا','علم','فناوری','طبیعت','تاریخ','فوتبال','جهان'].every(label => topicText3.includes(label)),
+                    amirbotSources: ['WIKIPEDIA','WIKIDATA','NASA','WORLD BANK','USGS'].every(label => sourceText3.includes(label)),
+                    amirbotAntiRepeat: !!visual3?.querySelector('.amfacts-engine-strip') &&
+                      visual3.querySelector('.amfacts-engine-strip').textContent.includes('NO-REPEAT FILTER') &&
+                      visual3.querySelector('.amfacts-engine-strip').textContent.includes('SQLITE MEMORY'),
                     heroOrbitCount: heroOrbitElements.length,
                     heroOrbitMotion,
                     heroCoreMotion: heroCoreStyle ? {
@@ -371,6 +400,17 @@ jobs:
                   };
                 });
 
+                const amirbotOrbitBefore = await page.evaluate(() => {
+                  const el = document.querySelector('.amfacts-orbit--outer');
+                  return el ? getComputedStyle(el).transform : null;
+                });
+                await page.waitForTimeout(320);
+                const amirbotOrbitAfter = await page.evaluate(() => {
+                  const el = document.querySelector('.amfacts-orbit--outer');
+                  return el ? getComputedStyle(el).transform : null;
+                });
+                const amirbotOrbitAdvances = !!amirbotOrbitBefore && !!amirbotOrbitAfter && amirbotOrbitBefore !== amirbotOrbitAfter;
+
                 const heroTransformsBefore = await page.evaluate(() =>
                   ['.hero-orbit-one','.hero-orbit-two','.hero-orbit-three']
                     .map(selector => {
@@ -415,6 +455,25 @@ jobs:
                   throw new Error(viewport.name + ' orbit rings must rotate while the AM core stays still: ' + JSON.stringify({
                     core:state.heroCoreMotion,coreTransformBefore:heroCoreTransformBefore,
                     coreTransformAfter:heroCoreTransformAfter,before:heroTransformsBefore,after:heroTransformsAfter
+                  }));
+                }
+                const expectedAmirBotOrbits = [
+                  {name:'amFactsOrbitOuter',duration:'34s'},
+                  {name:'amFactsOrbitMiddle',duration:'25s'},
+                  {name:'amFactsOrbitInner',duration:'18s'}
+                ];
+                if (!state.amirbotVisualVisible || !state.amirbotFactCardVisible || !state.amirbotTopics ||
+                    !state.amirbotSources || !state.amirbotAntiRepeat) {
+                  throw new Error(viewport.name + ' AmirBot visual, 8 topics, source list, or anti-repeat indicator is missing');
+                }
+                if (state.amirbotOrbitMotion.length !== 3 ||
+                    state.amirbotOrbitMotion.some((motion,index) =>
+                      motion.name !== expectedAmirBotOrbits[index].name ||
+                      motion.duration !== expectedAmirBotOrbits[index].duration ||
+                      motion.playState !== 'running') ||
+                    !amirbotOrbitAdvances) {
+                  throw new Error(viewport.name + ' AmirBot orbital animation is not running or visibly advancing: ' + JSON.stringify({
+                    motion:state.amirbotOrbitMotion,before:amirbotOrbitBefore,after:amirbotOrbitAfter
                   }));
                 }
                 if (viewport.name === 'desktop' && state.heroLayoutColumns < 2) throw new Error('desktop hero did not render as a two-column composition');
@@ -492,11 +551,18 @@ jobs:
                   heroOrbitOne: parseFloat(getComputedStyle(document.querySelector('.hero-orbit-one')).animationDuration),
                   heroOrbitTwo: parseFloat(getComputedStyle(document.querySelector('.hero-orbit-two')).animationDuration),
                   heroOrbitThree: parseFloat(getComputedStyle(document.querySelector('.hero-orbit-three')).animationDuration),
+                  amirbotOrbitOuter: parseFloat(getComputedStyle(document.querySelector('.amfacts-orbit--outer')).animationDuration),
+                  amirbotOrbitMiddle: parseFloat(getComputedStyle(document.querySelector('.amfacts-orbit--middle')).animationDuration),
+                  amirbotOrbitInner: parseFloat(getComputedStyle(document.querySelector('.amfacts-orbit--inner')).animationDuration),
+                  amirbotCardFloat: parseFloat(getComputedStyle(document.querySelector('.amfacts-fact-card')).animationDuration),
+                  amirbotLivePulse: parseFloat(getComputedStyle(document.querySelector('.amfacts-live i')).animationDuration),
                   scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
                 }));
                 if (Math.max(motionDurations.menuTransition, motionDurations.buttonTransition, motionDurations.orbitAnimation,
                   motionDurations.raadOuterOrbit, motionDurations.raadInnerOrbit, motionDurations.raadCoreGlow, motionDurations.raadPulse,
-                  motionDurations.heroOrbitOne, motionDurations.heroOrbitTwo, motionDurations.heroOrbitThree) > 0.001 ||
+                  motionDurations.heroOrbitOne, motionDurations.heroOrbitTwo, motionDurations.heroOrbitThree,
+                  motionDurations.amirbotOrbitOuter, motionDurations.amirbotOrbitMiddle, motionDurations.amirbotOrbitInner,
+                  motionDurations.amirbotCardFloat, motionDurations.amirbotLivePulse) > 0.001 ||
                   motionDurations.scrollBehavior !== 'auto') {
                   throw new Error('reduced-motion preferences are not respected: ' + JSON.stringify(motionDurations));
                 }

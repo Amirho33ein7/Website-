@@ -1491,3 +1491,335 @@ body {
     animation: none;
   }
 }
+
+
+
+/* AMIRFACTS: a Telegram-style, multi-source Persian knowledge engine. */
+.visual-amirbot {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 51% 42%, rgba(80, 139, 255, .20), transparent 37%),
+    radial-gradient(circle at 79% 73%, rgba(153, 113, 255, .11), transparent 27%),
+    linear-gradient(145deg, #071522 0%, #09101c 58%, #101022 100%);
+}
+.visual-amirbot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .20;
+  background-image:
+    radial-gradient(circle, rgba(174, 211, 255, .65) .7px, transparent .9px),
+    linear-gradient(rgba(115, 163, 225, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(115, 163, 225, .055) 1px, transparent 1px);
+  background-size: 41px 41px, 42px 42px, 42px 42px;
+  mask-image: radial-gradient(ellipse at center, #000 16%, transparent 83%);
+}
+.amfacts-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 54px 12px 98px;
+  isolation: isolate;
+}
+.amfacts-orbit {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  display: block;
+  width: min(94%, 420px);
+  aspect-ratio: 1.55 / 1;
+  border: 1px solid rgba(112, 174, 255, .17);
+  border-radius: 50%;
+  pointer-events: none;
+  transform-origin: center;
+  backface-visibility: hidden;
+}
+.amfacts-orbit i {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgba(229, 244, 255, .9);
+  border-radius: 50%;
+  background: #8bc8ff;
+  box-shadow: 0 0 8px 2px rgba(139, 200, 255, .58), 0 0 20px rgba(139, 200, 255, .32);
+  transform: translateY(-50%);
+}
+.amfacts-orbit--outer {
+  width: min(96%, 430px);
+  border-color: rgba(139, 200, 255, .22);
+  border-top-color: rgba(167, 213, 255, .62);
+  animation: amFactsOrbitOuter 34s linear infinite;
+}
+.amfacts-orbit--middle {
+  width: min(78%, 345px);
+  aspect-ratio: 1.42 / 1;
+  border-color: rgba(167, 243, 199, .16);
+  border-right-color: rgba(167, 243, 199, .56);
+  animation: amFactsOrbitMiddle 25s linear infinite reverse;
+}
+.amfacts-orbit--middle i {
+  background: #a7f3c7;
+  box-shadow: 0 0 8px 2px rgba(167, 243, 199, .54), 0 0 18px rgba(167, 243, 199, .28);
+}
+.amfacts-orbit--inner {
+  width: min(61%, 260px);
+  aspect-ratio: 1.35 / 1;
+  border-color: rgba(198, 180, 255, .19);
+  border-bottom-color: rgba(198, 180, 255, .58);
+  animation: amFactsOrbitInner 18s linear infinite;
+}
+.amfacts-orbit--inner i {
+  width: 6px;
+  height: 6px;
+  background: #c6b4ff;
+  box-shadow: 0 0 8px 2px rgba(198, 180, 255, .5), 0 0 18px rgba(198, 180, 255, .25);
+}
+.amfacts-fact-card {
+  position: relative;
+  z-index: 3;
+  width: min(94%, 374px);
+  padding: 15px;
+  border: 1px solid rgba(156, 196, 243, .20);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(17, 34, 55, .96), rgba(8, 17, 31, .96) 68%, rgba(18, 19, 42, .97));
+  box-shadow: 0 27px 75px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255, 255, 255, .075);
+  backdrop-filter: blur(15px);
+  transform: translateY(0) rotate(-1deg);
+  animation: amFactsCardFloat 7s ease-in-out infinite;
+}
+.amfacts-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.amfacts-avatar {
+  position: relative;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(167, 243, 199, .38);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(93, 180, 255, .28), rgba(34, 81, 132, .16));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 0 20px rgba(91, 158, 255, .12);
+}
+.amfacts-avatar b {
+  color: #e2f5ff;
+  font: 800 13px/1 "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -.08em;
+}
+.amfacts-avatar i {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #101c2b;
+  border-radius: 50%;
+  background: #a7f3c7;
+}
+.amfacts-chat-identity {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.amfacts-chat-identity strong {
+  color: #e8f3ff;
+  font: 700 12px/1.1 "Plus Jakarta Sans", "Estedad", sans-serif;
+}
+.amfacts-chat-identity small {
+  color: #7189a7;
+  font-size: 8px;
+}
+.amfacts-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 5px 7px;
+  border: 1px solid rgba(167, 243, 199, .17);
+  border-radius: 999px;
+  color: #9dcbb5;
+  background: rgba(167, 243, 199, .055);
+  font: 600 7px "JetBrains Mono", monospace;
+  letter-spacing: .10em;
+}
+.amfacts-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #a7f3c7;
+  box-shadow: 0 0 8px rgba(167, 243, 199, .75);
+  animation: amFactsLivePulse 2.3s ease-in-out infinite;
+}
+.amfacts-message {
+  position: relative;
+  margin-top: 13px;
+  padding: 13px 14px 12px;
+  border: 1px solid rgba(138, 178, 232, .12);
+  border-radius: 16px 16px 5px 16px;
+  background: linear-gradient(145deg, rgba(27, 49, 77, .76), rgba(15, 29, 49, .85));
+}
+.amfacts-message-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.amfacts-message-meta span {
+  color: #83b9ee;
+  font: 600 7px "JetBrains Mono", monospace;
+  letter-spacing: .15em;
+}
+.amfacts-message-meta em {
+  color: #b6d7f0;
+  font-size: 9px;
+  font-style: normal;
+}
+.amfacts-message p {
+  margin: 10px 0 5px;
+  color: #edf5ff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.9;
+}
+.amfacts-message small {
+  color: #718aa7;
+  font-size: 8px;
+}
+.amfacts-message time {
+  display: block;
+  margin-top: 6px;
+  color: #7993ac;
+  text-align: left;
+  font: 600 7px "JetBrains Mono", monospace;
+}
+.amfacts-message time b {
+  color: #8bc8ff;
+  letter-spacing: -.15em;
+}
+.amfacts-sources {
+  margin-top: 12px;
+}
+.amfacts-sources-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  color: #71849b;
+  font: 600 7px "JetBrains Mono", monospace;
+  letter-spacing: .10em;
+}
+.amfacts-sources-head b {
+  color: #647d9b;
+  font-size: 6px;
+  font-weight: 600;
+}
+.amfacts-source-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.amfacts-source-list span {
+  padding: 5px 6px;
+  border: 1px solid rgba(139, 200, 255, .13);
+  border-radius: 7px;
+  color: #9bb8d7;
+  background: rgba(139, 200, 255, .045);
+  font: 600 6px "JetBrains Mono", monospace;
+  letter-spacing: .035em;
+}
+.amfacts-engine-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(196, 220, 247, .09);
+  color: #7189a7;
+  font: 600 7px "JetBrains Mono", monospace;
+  letter-spacing: .065em;
+}
+.amfacts-engine-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.amfacts-engine-strip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a7f3c7;
+  box-shadow: 0 0 9px rgba(167, 243, 199, .62);
+}
+.amfacts-topics {
+  position: absolute;
+  z-index: 4;
+  right: 14px;
+  bottom: 49px;
+  left: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.amfacts-topics span {
+  padding: 6px 8px;
+  border: 1px solid rgba(156, 191, 230, .15);
+  border-radius: 999px;
+  color: #9aacc2;
+  background: rgba(12, 27, 45, .72);
+  font-size: 8px;
+  line-height: 1;
+  white-space: nowrap;
+}
+@keyframes amFactsOrbitOuter {
+  from { transform: translate(-50%, -50%) rotateX(65deg) rotateZ(0deg); }
+  to { transform: translate(-50%, -50%) rotateX(65deg) rotateZ(360deg); }
+}
+@keyframes amFactsOrbitMiddle {
+  from { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(0deg); }
+  to { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(-360deg); }
+}
+@keyframes amFactsOrbitInner {
+  from { transform: translate(-50%, -50%) rotateX(70deg) rotateZ(0deg); }
+  to { transform: translate(-50%, -50%) rotateX(70deg) rotateZ(360deg); }
+}
+@keyframes amFactsCardFloat {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-5px) rotate(0deg); }
+}
+@keyframes amFactsLivePulse {
+  0%, 100% { opacity: .55; transform: scale(.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@media (max-width: 560px) {
+  .visual-amirbot { min-height: 430px; }
+  .amfacts-stage { padding: 47px 8px 94px; }
+  .amfacts-orbit { top: 41%; }
+  .amfacts-fact-card { width: min(96%, 374px); padding: 12px; }
+  .amfacts-message { padding: 11px 12px 10px; }
+  .amfacts-message p { font-size: 10px; line-height: 1.9; }
+  .amfacts-source-list { gap: 4px; }
+  .amfacts-source-list span { padding: 5px; font-size: 5.5px; }
+  .amfacts-engine-strip { font-size: 6px; }
+  .amfacts-topics { right: 8px; left: 8px; bottom: 49px; gap: 5px; }
+  .amfacts-topics span { padding: 6px 7px; font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .amfacts-orbit,
+  .amfacts-fact-card,
+  .amfacts-live i { animation: none; }
+}
