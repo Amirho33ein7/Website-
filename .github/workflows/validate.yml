@@ -25,6 +25,10 @@ jobs:
           test -f styles.css
           test -f script.js
           test -f favicon.svg
+          test -f favicon.ico
+          test -f favicon-32x32.png
+          test -f favicon-192x192.png
+          test -f apple-touch-icon.png
           test -f 404.html
           test -f .nojekyll
           test -f sargozasht/index.html
@@ -85,6 +89,35 @@ jobs:
           print("All local HTML references resolve.")
           PY
 
+      - name: Validate favicon formats and dimensions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+
+          expected = {
+              "favicon-32x32.png": (32, 32),
+              "favicon-192x192.png": (192, 192),
+              "apple-touch-icon.png": (180, 180),
+          }
+          for filename, dimensions in expected.items():
+              data = (Path(filename)).read_bytes()
+              if data[:8] != bytes.fromhex("89504E470D0A1A0A"):
+                  raise SystemExit(f"{filename} is not a valid PNG")
+              actual = struct.unpack(">II", data[16:24])
+              if actual != dimensions:
+                  raise SystemExit(f"{filename}: expected {dimensions}, got {actual}")
+          ico = Path("favicon.ico").read_bytes()
+          reserved, image_type, count = struct.unpack("<HHH", ico[:6])
+          if reserved != 0 or image_type != 1 or count < 3:
+              raise SystemExit("favicon.ico is not a valid multi-size icon")
+          if not (Path("favicon.svg").read_text(encoding="utf-8").lstrip().startswith("<svg")):
+              raise SystemExit("favicon.svg is not a valid SVG document")
+          print("SVG, PNG, Apple touch and multi-size ICO assets are valid.")
+          PY
+
       - name: Smoke test static site
         shell: bash
         run: |
@@ -94,7 +127,17 @@ jobs:
           trap 'kill $SERVER_PID' EXIT
           sleep 2
           curl --fail --silent --show-error http://127.0.0.1:8080/ >/tmp/index-response.html
+          curl --fail --silent --show-error http://127.0.0.1:8080/favicon.svg >/tmp/favicon-response.svg
+          curl --fail --silent --show-error http://127.0.0.1:8080/favicon.ico >/tmp/favicon-response.ico
+          curl --fail --silent --show-error http://127.0.0.1:8080/favicon-32x32.png >/tmp/favicon-32.png
+          curl --fail --silent --show-error http://127.0.0.1:8080/favicon-192x192.png >/tmp/favicon-192.png
+          curl --fail --silent --show-error http://127.0.0.1:8080/apple-touch-icon.png >/tmp/apple-touch-icon.png
           grep -Fq 'Amirhossein' /tmp/index-response.html
+          grep -Fq 'favicon.svg?v=20261203-am-monogram' /tmp/index-response.html
+          grep -Fq 'favicon-32x32.png' /tmp/index-response.html
+          grep -Fq 'favicon-192x192.png' /tmp/index-response.html
+          grep -Fq 'favicon.ico' /tmp/index-response.html
+          grep -Fq 'apple-touch-icon.png' /tmp/index-response.html
           grep -Fq 'Projects are only' /tmp/index-response.html
           grep -Fq 'ghandchand' /tmp/index-response.html
           grep -Fq 'ario-game' /tmp/index-response.html
@@ -159,6 +202,21 @@ jobs:
 
                 await page.goto('http://127.0.0.1:8080/', {waitUntil:'networkidle'});
                 await page.waitForTimeout(300);
+
+                const iconResources = await page.evaluate(async () => {
+                  const links = [...document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]')];
+                  return Promise.all(links.map(async link => {
+                    try {
+                      const response = await fetch(link.href, {cache:'no-store'});
+                      return {rel:link.rel, href:link.getAttribute('href'), ok:response.ok};
+                    } catch (error) {
+                      return {rel:link.rel, href:link.getAttribute('href'), ok:false, error:String(error)};
+                    }
+                  }));
+                });
+                if (iconResources.length !== 5 || iconResources.some(icon => !icon.ok)) {
+                  throw new Error(viewport.name + ' favicon resources failed to load: ' + JSON.stringify(iconResources));
+                }
 
                 const state = await page.evaluate(() => {
                   const items = [...document.querySelectorAll('.timeline-item')];
