@@ -1823,3 +1823,94 @@ body {
   .amfacts-fact-card,
   .amfacts-live i { animation: none; }
 }
+
+
+/* Scroll motion refresh: native scroll timelines first, IntersectionObserver fallback. */
+.reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.progress-track span {
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@keyframes portfolio-scroll-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes portfolio-view-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@supports (animation-timeline: scroll(root block)) {
+  .progress-track span {
+    animation: portfolio-scroll-progress 1s linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+html.io-scroll-reveal .reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(.99);
+  transition:
+    opacity 620ms var(--ease),
+    transform 620ms var(--ease);
+}
+
+html.io-scroll-reveal .reveal.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+html.io-scroll-reveal .hero .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+html.io-scroll-reveal .delay-1 { transition-delay: 60ms; }
+html.io-scroll-reveal .delay-2 { transition-delay: 120ms; }
+html.io-scroll-reveal .delay-3 { transition-delay: 180ms; }
+html.io-scroll-reveal .delay-4 { transition-delay: 240ms; }
+
+@supports (animation-timeline: view()) and (animation-range: entry 0% cover 35%) {
+  html.native-scroll-reveal main > section:not(.hero) .reveal {
+    animation: portfolio-view-reveal 1s linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 36%;
+  }
+
+  html.native-scroll-reveal .timeline-item.reveal {
+    animation-range: entry 0% cover 42%;
+  }
+}
+
+@media (max-width: 700px) {
+  html.io-scroll-reveal .reveal {
+    transform: translate3d(0, 16px, 0) scale(.995);
+    transition-duration: 540ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.io-scroll-reveal .reveal,
+  html.io-scroll-reveal .reveal.visible,
+  html.native-scroll-reveal main > section:not(.hero) .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

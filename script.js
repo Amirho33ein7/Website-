@@ -11,12 +11,42 @@
   }, {once:true});
 
   const progress = $('#progress');
-  const onScroll = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (progress) progress.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+  const fine = window.matchMedia('(pointer:fine)').matches;
+  const supportsScrollTimeline = !!(
+    window.CSS &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('animation-timeline: scroll(root block)')
+  );
+  const parallax = fine && !reduced ? $('[data-speed]') : [];
+  let scrollUpdateTimer = 0;
+
+  const updateScrollEffects = () => {
+    const y = window.scrollY;
+
+    if (progress && !supportsScrollTimeline) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      progress.style.transform = `scaleX(${ratio})`;
+    }
+
+    parallax.forEach(el => {
+      const speed = Number(el.dataset.speed || 0);
+      el.style.transform = `translate3d(0, ${y * speed * -.16}px, 0)`;
+    });
+
+    scrollUpdateTimer = 0;
   };
-  window.addEventListener('scroll', onScroll, {passive:true});
-  onScroll();
+
+  const scheduleScrollEffects = () => {
+    if (scrollUpdateTimer) return;
+    scrollUpdateTimer = window.setTimeout(updateScrollEffects, 16);
+  };
+
+  if ((progress && !supportsScrollTimeline) || parallax.length) {
+    window.addEventListener('scroll', scheduleScrollEffects, {passive:true});
+    window.addEventListener('resize', scheduleScrollEffects, {passive:true});
+    updateScrollEffects();
+  }
 
   const menuBtn = $('#menuBtn');
   const mobileNav = $('#mobileNav');
@@ -33,17 +63,28 @@
   });
   $$('.mobile-nav a').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
 
-  const reveal = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        reveal.unobserve(entry.target);
-      }
-    });
-  }, {threshold:.12, rootMargin:'0px 0px -4% 0px'});
-  $$('.reveal').forEach(el => reveal.observe(el));
+  const supportsViewTimeline = !!(
+    window.CSS &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('animation-timeline: view()') &&
+    CSS.supports('animation-range: entry 0% cover 35%')
+  );
 
-  const fine = window.matchMedia('(pointer:fine)').matches;
+  if (!reduced && supportsViewTimeline) {
+    document.documentElement.classList.add('native-scroll-reveal');
+  } else if (!reduced && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('io-scroll-reveal');
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      });
+    }, {threshold:.1, rootMargin:'0px 0px -10% 0px'});
+
+    $('.reveal:not(.hero .reveal)').forEach(el => revealObserver.observe(el));
+  }
+
   const cursorDot = $('#cursorDot');
   const cursorRing = $('#cursorRing');
 
@@ -106,22 +147,7 @@
       el.addEventListener('pointerleave', () => { el.style.transform = ''; });
     });
 
-    const parallax = $$('[data-speed]');
-    let ticking = false;
-    const updateParallax = () => {
-      const y = window.scrollY;
-      parallax.forEach(el => {
-        const speed = Number(el.dataset.speed || 0);
-        el.style.transform = 'translate3d(0,' + (y * speed * -.16) + 'px,0)';
-      });
-      ticking = false;
-    };
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        requestAnimationFrame(updateParallax);
-        ticking = true;
-      }
-    }, {passive:true});
+
   }
 
   const anchors = $$('a[href^="#"]');
@@ -158,12 +184,6 @@
     });
   }, {threshold:.65});
   stats.forEach(s => statsObserver.observe(s));
-
-  const timelineItems = $$('.timeline-item');
-  const timelineObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => entry.target.classList.toggle('in-view', entry.isIntersecting));
-  }, {threshold:.18});
-  timelineItems.forEach(item => timelineObserver.observe(item));
 
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape' && mobileNav?.classList.contains('open')) {
