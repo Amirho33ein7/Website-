@@ -109,7 +109,7 @@ jobs:
           grep -Fq 'animation: raadReactorSpin 7s linear infinite' styles.css
           grep -Fq 'animation: raadReactorPulse 5s ease-out infinite' styles.css
           grep -Fq 'data-count="10"' /tmp/index-response.html
-          grep -Fq 'href="https://amirho33ein7.github.io/sargozasht/?utm_source=chatgpt.com"' /tmp/index-response.html
+          grep -Fq 'href="https://amirho33ein7.github.io/sargozasht/"' /tmp/index-response.html
           grep -Fq 'visual-sargozasht' /tmp/index-response.html
           grep -Fq 'data-index="10"' /tmp/index-response.html
           grep -Fq 'PEYMANEH' /tmp/index-response.html
@@ -182,6 +182,14 @@ jobs:
                   const cardStyle = card7 ? getComputedStyle(card7) : null;
                   return {
                     title: document.title,
+                    skipLink: !!document.querySelector('.skip-link[href="#top"]'),
+                    mainFocusable: document.querySelector('#top')?.getAttribute('tabindex') === '-1',
+                    mainNavLabel: document.querySelector('.topnav')?.getAttribute('aria-label') === 'منوی اصلی',
+                    mobileNavIsLandmark: document.querySelector('#mobileNav')?.tagName === 'NAV',
+                    mobileNavLabel: document.querySelector('#mobileNav')?.getAttribute('aria-label') === 'منوی موبایل',
+                    mobileNavInitiallyHidden: document.querySelector('#mobileNav')?.getAttribute('aria-hidden') === 'true',
+                    menuButtonControlsNav: document.querySelector('#menuBtn')?.getAttribute('aria-controls') === 'mobileNav',
+                    decorativeVisualsHidden: items.length === 10 && items.every(el => el.querySelector('.timeline-visual')?.getAttribute('aria-hidden') === 'true'),
                     projects: items.length,
                     project7: !!project7,
                     rahhesabLink: !!project7?.querySelector('a[href="https://github.com/Amirho33ein7/rah-hesab"]'),
@@ -191,7 +199,7 @@ jobs:
                     peymanehLink: !!project10?.querySelector('a[href="https://amirho33ein7.github.io/peymaneh/"]'),
                     peymanehImageLoaded: !!image10 && image10.complete && image10.naturalWidth > 0,
                     peymanehVisualVisible: !!visual10 && visual10.getBoundingClientRect().width > 0 && visual10.getBoundingClientRect().height > 0,
-                    gameLaunchLink: !!project9?.querySelector('a[href="https://amirho33ein7.github.io/sargozasht/?utm_source=chatgpt.com"]'),
+                    gameLaunchLink: !!project9?.querySelector('a[href="https://amirho33ein7.github.io/sargozasht/"]'),
                     summary10: [...document.querySelectorAll('[data-count]')].some(el => el.dataset.count === '10'),
                     sargozashtVisualVisible: !!visual9 && visual9.getBoundingClientRect().width > 0 && visual9.getBoundingClientRect().height > 0,
                     sargozashtCardVisible: !!card9 && card9.getBoundingClientRect().width > 0 && card9.getBoundingClientRect().height > 0 && getComputedStyle(card9).visibility !== 'hidden' && getComputedStyle(card9).display !== 'none' && Number(getComputedStyle(card9).opacity || 1) > 0,
@@ -214,6 +222,9 @@ jobs:
                 });
 
                 if (errors.length) throw new Error(viewport.name + ' runtime errors: ' + errors.join(' | '));
+                if (!state.skipLink || !state.mainFocusable) throw new Error(viewport.name + ' skip link or focusable main landmark missing');
+                if (!state.mainNavLabel || !state.mobileNavIsLandmark || !state.mobileNavLabel || !state.mobileNavInitiallyHidden || !state.menuButtonControlsNav) throw new Error(viewport.name + ' navigation accessibility attributes are incomplete');
+                if (!state.decorativeVisualsHidden) throw new Error(viewport.name + ' decorative project visuals are exposed to assistive technology');
                 if (state.projects !== 10) throw new Error(viewport.name + ' expected 10 timeline projects, got ' + state.projects);
                 if (!state.project7 || !state.rahhesabLink) throw new Error(viewport.name + ' PROJECT 07 / Rahhesab link missing');
                 if (!state.rahhesabVisualVisible || !state.rahhesabCardVisible) throw new Error(viewport.name + ' Rahhesab visual/card is not visible');
@@ -230,8 +241,51 @@ jobs:
                 if (!state.raadVisualVisible || !state.raadCardVisible) throw new Error(viewport.name + ' RAAD visual/card is not visible');
                 if (state.overflow || state.badItems.length) throw new Error(viewport.name + ' horizontal overflow: ' + JSON.stringify(state.badItems));
 
+                if (viewport.name === 'mobile') {
+                  await page.locator('#menuBtn').click();
+                  const openedMenu = await page.evaluate(() => ({
+                    expanded: document.querySelector('#menuBtn')?.getAttribute('aria-expanded'),
+                    label: document.querySelector('#menuBtn')?.getAttribute('aria-label'),
+                    hidden: document.querySelector('#mobileNav')?.getAttribute('aria-hidden')
+                  }));
+                  if (openedMenu.expanded !== 'true' || openedMenu.label !== 'بستن منو' || openedMenu.hidden !== 'false') {
+                    throw new Error('mobile menu did not expose its opened state accessibly');
+                  }
+
+                  await page.keyboard.press('Escape');
+                  const closedMenu = await page.evaluate(() => ({
+                    expanded: document.querySelector('#menuBtn')?.getAttribute('aria-expanded'),
+                    label: document.querySelector('#menuBtn')?.getAttribute('aria-label'),
+                    hidden: document.querySelector('#mobileNav')?.getAttribute('aria-hidden'),
+                    focused: document.activeElement?.id === 'menuBtn'
+                  }));
+                  if (closedMenu.expanded !== 'false' || closedMenu.label !== 'باز کردن منو' || closedMenu.hidden !== 'true' || !closedMenu.focused) {
+                    throw new Error('Escape did not close the mobile menu and restore focus');
+                  }
+                }
+
                 await page.close();
                 console.log(viewport.name + ': PASS');
+              }
+
+              const reducedPage = await browser.newPage({
+                viewport:{width:390,height:844},
+                reducedMotion:'reduce'
+              });
+              try {
+                await reducedPage.goto('http://127.0.0.1:8080/', {waitUntil:'networkidle'});
+                const motionDurations = await reducedPage.evaluate(() => ({
+                  menuTransition: parseFloat(getComputedStyle(document.querySelector('.mobile-nav')).transitionDuration),
+                  buttonTransition: parseFloat(getComputedStyle(document.querySelector('.pill')).transitionDuration),
+                  orbitAnimation: parseFloat(getComputedStyle(document.querySelector('.sargozasht-orbit-wide')).animationDuration),
+                  scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
+                }));
+                if (Math.max(motionDurations.menuTransition, motionDurations.buttonTransition, motionDurations.orbitAnimation) > 0.001 || motionDurations.scrollBehavior !== 'auto') {
+                  throw new Error('reduced-motion preferences are not respected: ' + JSON.stringify(motionDurations));
+                }
+                console.log('reduced-motion: PASS');
+              } finally {
+                await reducedPage.close();
               }
             } finally {
               await browser.close();

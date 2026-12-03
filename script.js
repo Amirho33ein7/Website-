@@ -21,11 +21,16 @@
   const menuBtn = $('#menuBtn');
   const mobileNav = $('#mobileNav');
   const toggleMenu = (open) => {
-    menuBtn?.setAttribute('aria-expanded', String(open));
-    mobileNav?.classList.toggle('open', open);
+    if (!menuBtn || !mobileNav) return;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'بستن منو' : 'باز کردن منو');
+    mobileNav.setAttribute('aria-hidden', String(!open));
+    mobileNav.classList.toggle('open', open);
     document.body.classList.toggle('menu-open', open);
   };
-  menuBtn?.addEventListener('click', () => toggleMenu(!mobileNav.classList.contains('open')));
+  menuBtn?.addEventListener('click', () => {
+    if (mobileNav) toggleMenu(!mobileNav.classList.contains('open'));
+  });
   $$('.mobile-nav a').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
 
   const reveal = new IntersectionObserver((entries) => {
@@ -45,20 +50,36 @@
   if (fine && !reduced && cursorDot && cursorRing) {
     document.body.classList.add('cursor-ready');
     let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
-    addEventListener('pointermove', e => {
-      x = e.clientX; y = e.clientY;
-      cursorDot.style.left = x + 'px';
-      cursorDot.style.top = y + 'px';
-    }, {passive:true});
+    let cursorFrame = 0;
 
-    const loop = () => {
-      rx += (x - rx) * .17;
-      ry += (y - ry) * .17;
+    const updateCursorRing = () => {
+      const dx = x - rx;
+      const dy = y - ry;
+      if (Math.abs(dx) < .15 && Math.abs(dy) < .15) {
+        rx = x;
+        ry = y;
+      } else {
+        rx += dx * .17;
+        ry += dy * .17;
+      }
+
       cursorRing.style.left = rx + 'px';
       cursorRing.style.top = ry + 'px';
-      requestAnimationFrame(loop);
+
+      if (Math.abs(x - rx) < .15 && Math.abs(y - ry) < .15) {
+        cursorFrame = 0;
+      } else {
+        cursorFrame = requestAnimationFrame(updateCursorRing);
+      }
     };
-    loop();
+
+    addEventListener('pointermove', e => {
+      x = e.clientX;
+      y = e.clientY;
+      cursorDot.style.left = x + 'px';
+      cursorDot.style.top = y + 'px';
+      if (!cursorFrame) cursorFrame = requestAnimationFrame(updateCursorRing);
+    }, {passive:true});
 
     $$('a,button').forEach(el => {
       el.addEventListener('mouseenter', () => {
@@ -145,6 +166,9 @@
   timelineItems.forEach(item => timelineObserver.observe(item));
 
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape') toggleMenu(false);
+    if (e.key === 'Escape' && mobileNav?.classList.contains('open')) {
+      toggleMenu(false);
+      menuBtn?.focus();
+    }
   });
 })();

@@ -14,9 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261129-peymaneh">
+  <link rel="stylesheet" href="styles.css?v=20261203-a11y-motion">
 </head>
 <body>
+  <a class="skip-link" href="#top">رفتن به محتوای اصلی</a>
   <div class="boot" id="boot"><span>AM</span><i></i></div>
   <div class="grain" aria-hidden="true"></div>
   <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
@@ -27,29 +28,29 @@
       <strong>AM</strong>
       <span>MOHAMMADPOUR</span>
     </a>
-    <nav class="topnav">
+    <nav class="topnav" aria-label="منوی اصلی">
       <a href="#story">مسیر</a>
       <a href="#projects">پروژه‌ها</a>
       <a href="#numbers">خلاصه</a>
       <a href="#contact">ارتباط</a>
     </nav>
     <a class="top-link magnetic" href="https://github.com/Amirho33ein7" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-label="باز کردن منو"><span></span><span></span></button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="باز کردن منو"><span></span><span></span></button>
   </header>
 
-  <div class="mobile-nav" id="mobileNav">
+  <nav class="mobile-nav" id="mobileNav" aria-label="منوی موبایل" aria-hidden="true">
     <a href="#story">01 / مسیر</a>
     <a href="#projects">02 / پروژه‌ها</a>
     <a href="#numbers">03 / خلاصه</a>
     <a href="#contact">04 / ارتباط</a>
     <a href="https://github.com/Amirho33ein7" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-  </div>
+  </nav>
 
   <div class="progress-track"><span id="progress"></span></div>
 
   
 
-  <main id="top">
+  <main id="top" tabindex="-1">
     <section class="hero">
       <div class="hero-bg"></div>
       <div class="hero-glow hero-glow-one" data-speed=".12"></div>
@@ -91,7 +92,7 @@
 
       <article class="timeline-item reveal" data-index="01">
         <div class="timeline-marker"><span>01</span><i></i></div>
-        <div class="timeline-visual visual-green">
+        <div class="timeline-visual visual-green" aria-hidden="true">
           <div class="visual-label">LOWGUARD</div>
           <div class="device health-device">
             <div class="device-top"><span>LOWGUARD</span><span>01</span></div>
@@ -116,7 +117,7 @@
 
       <article class="timeline-item reverse reveal" data-index="02">
         <div class="timeline-marker"><span>02</span><i></i></div>
-        <div class="timeline-visual visual-purple">
+        <div class="timeline-visual visual-purple" aria-hidden="true">
           <div class="visual-label">ARIO GAME</div>
           <div class="game-stage">
             <div class="star-field"></div>
@@ -139,7 +140,7 @@
 
       <article class="timeline-item reveal" data-index="03">
         <div class="timeline-marker"><span>03</span><i></i></div>
-        <div class="timeline-visual visual-blue">
+        <div class="timeline-visual visual-blue" aria-hidden="true">
           <div class="visual-label">AMIRBOT</div>
           <div class="terminal">
             <div class="terminal-top"><i></i><i></i><i></i><span>AMIRBOT</span></div>
@@ -166,7 +167,7 @@
 
       <article class="timeline-item reverse reveal" data-index="04">
         <div class="timeline-marker"><span>04</span><i></i></div>
-        <div class="timeline-visual visual-warm">
+        <div class="timeline-visual visual-warm" aria-hidden="true">
           <div class="visual-label">FOOD DELIVERY</div>
           <div class="paper">
             <span>ORDER</span><strong>FOOD</strong><em>delivery program</em>
@@ -189,7 +190,7 @@
 
       <article class="timeline-item reveal" data-index="05">
         <div class="timeline-marker"><span>05</span><i></i></div>
-        <div class="timeline-visual visual-cyan">
+        <div class="timeline-visual visual-cyan" aria-hidden="true">
           <div class="visual-label">FUEL CHECKER</div>
           <div class="fuel-gauge">
             <div class="arc"></div><div class="needle"></div><div class="hub"></div>
@@ -210,7 +211,7 @@
 
       <article class="timeline-item reverse reveal" data-index="06">
         <div class="timeline-marker"><span>06</span><i></i></div>
-        <div class="timeline-visual visual-calorie">
+        <div class="timeline-visual visual-calorie" aria-hidden="true">
           <div class="visual-label">CALORI CHAND</div>
           <div class="calorie-stage">
             <div class="calorie-orbit orbit-one"></div>
@@ -243,7 +244,7 @@
 
       <article class="timeline-item reverse reveal" data-index="07">
         <div class="timeline-marker"><span>07</span><i></i></div>
-        <div class="timeline-visual visual-rahhesab">
+        <div class="timeline-visual visual-rahhesab" aria-hidden="true">
           <div class="visual-label">RAHHESAB</div>
           <div class="rahhesab-stage">
             <div class="rahhesab-orbit orbit-one"></div>
@@ -274,7 +275,7 @@
 
       <article class="timeline-item reveal" data-index="08">
         <div class="timeline-marker"><span>08</span><i></i></div>
-        <div class="timeline-visual visual-raad">
+        <div class="timeline-visual visual-raad" aria-hidden="true">
           <div class="visual-label">RAAD / PLAYER TRACKER</div>
           <div class="raad-stage">
             <div class="raad-orbit raad-orbit-one"></div>
@@ -352,7 +353,7 @@
 
       <article class="timeline-item reverse reveal" data-index="09">
         <div class="timeline-marker"><span>09</span><i></i></div>
-        <div class="timeline-visual visual-sargozasht">
+        <div class="timeline-visual visual-sargozasht" aria-hidden="true">
           <div class="visual-label">SARG-O-ZASHT / LIFE SIMULATOR</div>
           <div class="sargozasht-stage" aria-label="نمای گرافیکی شبیه‌ساز زندگی سرگذشت">
             <div class="sargozasht-orbit sargozasht-orbit-wide"></div>
@@ -387,7 +388,7 @@
           <div class="why"><span>WHAT IT DOES</span><b>رویدادها و تصمیم‌های مهم را در طول زندگی پیش می‌برد؛ می‌توانی سرعت زمان را مدیریت کنی، انتخاب‌های کلیدی را انجام بدهی و در پایان گزارش زندگی را ببینی.</b></div>
           <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>RTL</span><span>Life Simulation</span></div>
           <div class="sargozasht-actions">
-            <a class="item-link sargozasht-play magnetic" href="https://amirho33ein7.github.io/sargozasht/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" aria-label="شروع بازی سرگذشت، شبیه‌ساز زندگی آنلاین فارسی">شروع بازی سرگذشت <b>↗</b></a>
+            <a class="item-link sargozasht-play magnetic" href="https://amirho33ein7.github.io/sargozasht/" target="_blank" rel="noopener noreferrer" aria-label="شروع بازی سرگذشت، شبیه‌ساز زندگی آنلاین فارسی">شروع بازی سرگذشت <b>↗</b></a>
             <a class="item-link sargozasht-source magnetic" href="https://github.com/Amirho33ein7/sargozasht" target="_blank" rel="noopener noreferrer">مشاهده کد منبع <b>↗</b></a>
           </div>
         </div>
@@ -395,7 +396,7 @@
 
       <article class="timeline-item reveal" data-index="10">
         <div class="timeline-marker"><span>10</span><i></i></div>
-        <div class="timeline-visual visual-peymaneh">
+        <div class="timeline-visual visual-peymaneh" aria-hidden="true">
           <div class="visual-label">PEYMANEH / RECIPE WORKSPACE</div>
           <img class="peymaneh-cover" src="./peymaneh-cover.svg" alt="تصویر مفهومی پیمانه؛ فضای دیجیتال مدیریت رسپی‌ها در محیط کافه">
           <div class="peymaneh-photo-shade" aria-hidden="true"></div>
@@ -458,6 +459,6 @@
     </section>
   </main>
 
-  <script src="script.js?v=20261003-native-audio-v7" defer></script>
+  <script src="script.js?v=20261203-cursor-menu" defer></script>
 </body>
 </html>
