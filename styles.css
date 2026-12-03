@@ -827,6 +827,8 @@ body {
   margin: 5px 0 3px;
   overflow: hidden;
   isolation: isolate;
+  perspective: 940px;
+  perspective-origin: center;
 }
 .hero-orbit {
   position: absolute;
@@ -834,27 +836,74 @@ body {
   border: 1px solid rgba(140, 224, 213, .19);
   border-radius: 50%;
   pointer-events: none;
+  transform-origin: center;
+  backface-visibility: hidden;
 }
 .hero-orbit-one {
+  z-index: 1;
   width: min(82%, 280px);
-  aspect-ratio: 1;
+  aspect-ratio: 1 / .88;
+  border-top-color: rgba(167,243,199,.62);
+  border-right-color: rgba(167,243,199,.29);
   box-shadow: 0 0 42px rgba(100, 222, 193, .055), inset 0 0 38px rgba(100, 222, 193, .035);
-  animation: heroOrbit 28s linear infinite;
+  animation: heroOrbitOuter 38s linear infinite;
 }
 .hero-orbit-two {
+  z-index: 1;
   width: min(66%, 220px);
-  aspect-ratio: 1;
+  aspect-ratio: 1 / .88;
   border-color: rgba(139, 200, 255, .25);
-  transform: rotateX(62deg) rotate(-24deg);
+  border-top-color: rgba(139,200,255,.66);
+  animation: heroOrbitMiddle 24s linear infinite;
 }
 .hero-orbit-three {
+  z-index: 1;
   width: min(52%, 174px);
-  aspect-ratio: 1;
+  aspect-ratio: 1 / .88;
   border-color: rgba(255, 196, 141, .2);
-  transform: rotateY(62deg) rotate(28deg);
+  border-bottom-color: rgba(255,196,141,.62);
+  animation: heroOrbitInner 31s linear infinite reverse;
+}
+.hero-orbit-satellite {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  width: min(82%, 280px);
+  aspect-ratio: 1 / .88;
+  border: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  transform-origin: center;
+  backface-visibility: hidden;
+  animation: heroOrbitSatellite 16s linear infinite;
+}
+.hero-orbit-satellite i {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  display: block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #0e2022;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 18px 3px rgba(167,243,199,.68);
+  transform: translateX(-50%);
+}
+.hero-orbit-satellite i:after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  width: 19px;
+  height: 2px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(167,243,199,.62));
+  filter: blur(.3px);
 }
 .hero-core {
   position: relative;
+  z-index: 3;
   display: grid;
   place-items: center;
   width: 116px;
@@ -878,17 +927,6 @@ body {
   letter-spacing: -.12em;
   transform: rotate(8deg) translateX(-2px);
   text-shadow: 0 0 26px rgba(167,243,199,.24);
-}
-.hero-core i {
-  position: absolute;
-  right: -5px;
-  bottom: 8px;
-  width: 11px;
-  height: 11px;
-  border: 2px solid #0e2022;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 18px rgba(167,243,199,.75);
 }
 .hero-panel-art-label {
   position: absolute;
@@ -929,9 +967,21 @@ body {
   font: 600 7px "JetBrains Mono", monospace;
   letter-spacing: .08em;
 }
-@keyframes heroOrbit {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+@keyframes heroOrbitOuter {
+  from { transform: rotateX(18deg) rotateZ(0deg); }
+  to { transform: rotateX(18deg) rotateZ(360deg); }
+}
+@keyframes heroOrbitMiddle {
+  from { transform: rotateX(62deg) rotateZ(-24deg); }
+  to { transform: rotateX(62deg) rotateZ(336deg); }
+}
+@keyframes heroOrbitInner {
+  from { transform: rotateY(62deg) rotateZ(28deg); }
+  to { transform: rotateY(62deg) rotateZ(388deg); }
+}
+@keyframes heroOrbitSatellite {
+  from { transform: rotateX(18deg) rotateZ(0deg); }
+  to { transform: rotateX(18deg) rotateZ(360deg); }
 }
 .hero-scroll {
   bottom: 24px;
@@ -1390,7 +1440,10 @@ body {
   .footer { gap: 8px; font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-orbit-one { animation: none; }
+  .hero-orbit-one,
+  .hero-orbit-two,
+  .hero-orbit-three,
+  .hero-orbit-satellite { animation: none; }
 }
 
 
