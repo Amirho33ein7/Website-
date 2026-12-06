@@ -265,14 +265,68 @@
 
       <article class="timeline-item reveal" data-index="05">
         <div class="timeline-marker"><span>05</span><i></i></div>
-        <div class="timeline-visual visual-cyan" aria-hidden="true">
-          <div class="visual-label">FUEL CHECKER</div>
-          <div class="fuel-gauge">
-            <div class="arc"></div><div class="needle"></div><div class="hub"></div>
-            <span>0</span><span>50</span><span>100</span>
+        <div class="timeline-visual visual-cyan fuel-visual" aria-hidden="true">
+          <div class="visual-label">BENZINE / FUEL SYSTEM</div>
+          <div class="fuel-orbit fuel-orbit--one"><i></i></div>
+          <div class="fuel-orbit fuel-orbit--two"><i></i></div>
+          <div class="fuel-scan"></div>
+
+          <div class="fuel-console">
+            <div class="fuel-console-head">
+              <span class="fuel-brand-icon">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 21V5.5A2.5 2.5 0 0 1 7.5 3h7A2.5 2.5 0 0 1 17 5.5V21M3.5 21h15" />
+                  <path d="M8 7h6v5H8zM17 8h1.2l2.3 2.8V17a2 2 0 0 1-4 0v-3" />
+                  <path d="M9.5 15h3" />
+                </svg>
+              </span>
+              <span class="fuel-brand-copy">
+                <strong>BENZINE</strong>
+                <small>FUEL LEVEL CHECKER</small>
+              </span>
+              <span class="fuel-status"><i></i> READY</span>
+            </div>
+
+            <div class="fuel-meter-wrap">
+              <svg class="fuel-meter-arc" viewBox="0 0 360 220" aria-hidden="true">
+                <defs>
+                  <linearGradient id="fuelArcGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#36cce9" />
+                    <stop offset="55%" stop-color="#76f1ff" />
+                    <stop offset="100%" stop-color="#b5fbff" />
+                  </linearGradient>
+                </defs>
+                <path class="fuel-arc-track" d="M44 174 A136 136 0 0 1 316 174" />
+                <path class="fuel-arc-progress" d="M44 174 A136 136 0 0 1 316 174" />
+                <path class="fuel-arc-ticks" d="M44 174h18 M66 109l14 7 M104 56l10 14 M160 30v18 M200 30v18 M256 56l-10 14 M294 109l-14 7 M316 174h-18" />
+              </svg>
+              <div class="fuel-meter-needle"></div>
+              <div class="fuel-meter-pin"></div>
+              <div class="fuel-meter-center">
+                <small>FUEL LEVEL</small>
+                <strong>72<em>%</em></strong>
+                <span>SAMPLE READING</span>
+              </div>
+            </div>
+
+            <div class="fuel-scale"><span>EMPTY</span><span>HALF</span><span>FULL</span></div>
+            <div class="fuel-console-foot">
+              <span><i></i> PYTHON UTILITY</span>
+              <b>LEVEL CHECK</b>
+            </div>
           </div>
-          <div class="fuel-name">BENZINE FUEL LEVEL CHECKER</div>
-          <div class="visual-caption">Python · Utility</div>
+
+          <div class="fuel-float fuel-float--left">
+            <small>INPUT / 01</small>
+            <strong>FUEL</strong>
+            <span>CHECK MODE</span>
+          </div>
+          <div class="fuel-float fuel-float--right">
+            <small>OUTPUT / 02</small>
+            <strong>72%</strong>
+            <span>SAMPLE</span>
+          </div>
+          <div class="visual-caption">PYTHON · UTILITY</div>
         </div>
         <div class="timeline-copy">
           <div class="item-meta"><span>PROJECT 05</span><span>BENZINE-FUEL-LEVEL-CHECKER</span></div>

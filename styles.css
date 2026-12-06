@@ -1914,3 +1914,400 @@ html.io-scroll-reveal .delay-4 { transition-delay: 240ms; }
     transition: none !important;
   }
 }
+
+
+/* Project 05 — Benzine fuel checker visual refresh */
+.fuel-visual {
+  isolation: isolate;
+  min-height: 540px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 52%, rgba(35, 205, 235, .17), transparent 43%),
+    radial-gradient(circle at 15% 82%, rgba(68, 128, 178, .10), transparent 28%),
+    linear-gradient(145deg, #07141b 0%, #09121c 56%, #080d15 100%);
+}
+.fuel-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .20;
+  background-image:
+    linear-gradient(rgba(120, 213, 235, .10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 213, 235, .10) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse at center, #000 12%, transparent 82%);
+}
+.fuel-visual::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -25%;
+  pointer-events: none;
+  opacity: .6;
+  background: radial-gradient(ellipse at 50% 50%, rgba(71, 220, 247, .10), transparent 43%);
+  animation: fuelGlow 8s ease-in-out infinite;
+}
+.fuel-orbit {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  border: 1px solid rgba(103, 221, 244, .13);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.fuel-orbit i {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8df1ff;
+  box-shadow: 0 0 12px 3px rgba(90, 225, 248, .45);
+  transform: translateY(-50%);
+}
+.fuel-orbit--one {
+  width: 430px;
+  height: 430px;
+  border-top-color: rgba(130, 239, 255, .48);
+  animation: fuelOrbit 38s linear infinite;
+}
+.fuel-orbit--two {
+  width: 350px;
+  height: 350px;
+  border-right-color: rgba(130, 239, 255, .38);
+  animation: fuelOrbit 29s linear infinite reverse;
+}
+.fuel-orbit--two i {
+  background: #a7f3c7;
+  box-shadow: 0 0 12px 3px rgba(167, 243, 199, .38);
+}
+.fuel-scan {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  right: 8%;
+  left: 8%;
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(119, 236, 255, .52), transparent);
+  box-shadow: 0 0 18px rgba(89, 222, 248, .22);
+  animation: fuelScan 8s ease-in-out infinite;
+}
+.fuel-console {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(86%, 390px);
+  padding: 18px 20px 15px;
+  border: 1px solid rgba(135, 220, 239, .20);
+  border-radius: 25px;
+  background: linear-gradient(145deg, rgba(18, 35, 48, .97), rgba(8, 17, 27, .98) 72%);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, .48),
+    0 0 44px rgba(52, 200, 231, .075),
+    inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: blur(14px);
+  transform: translate3d(-50%, -50%, 0);
+  animation: fuelConsoleFloat 7s ease-in-out infinite;
+}
+.fuel-console-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.fuel-brand-icon {
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(111, 226, 246, .28);
+  border-radius: 12px;
+  color: #a6f4ff;
+  background: linear-gradient(145deg, rgba(73, 203, 229, .18), rgba(45, 114, 147, .08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 24px rgba(72, 200, 229, .08);
+}
+.fuel-brand-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fuel-brand-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.fuel-brand-copy strong {
+  color: #e8faff;
+  font: 800 13px/1 "Plus Jakarta Sans", sans-serif;
+  letter-spacing: .04em;
+}
+.fuel-brand-copy small {
+  color: #6f91a5;
+  font: 600 7px/1 "JetBrains Mono", monospace;
+  letter-spacing: .10em;
+  white-space: nowrap;
+}
+.fuel-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 8px;
+  border: 1px solid rgba(167, 243, 199, .18);
+  border-radius: 999px;
+  color: #a4d5c1;
+  background: rgba(167, 243, 199, .055);
+  font: 600 7px "JetBrains Mono", monospace;
+  letter-spacing: .10em;
+}
+.fuel-status i,
+.fuel-console-foot i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a7f3c7;
+  box-shadow: 0 0 9px rgba(167, 243, 199, .65);
+}
+.fuel-status i {
+  animation: fuelStatusPulse 2.4s ease-in-out infinite;
+}
+.fuel-meter-wrap {
+  position: relative;
+  height: 190px;
+  margin-top: 12px;
+}
+.fuel-meter-arc {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  height: 190px;
+  overflow: visible;
+  transform: translateX(-50%);
+}
+.fuel-arc-track,
+.fuel-arc-progress {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.fuel-arc-track {
+  stroke: rgba(118, 195, 216, .13);
+}
+.fuel-arc-progress {
+  stroke: url(#fuelArcGradient);
+  stroke-dasharray: 427;
+  stroke-dashoffset: 124;
+  filter: drop-shadow(0 0 7px rgba(92, 228, 250, .44));
+}
+.fuel-arc-ticks {
+  fill: none;
+  stroke: rgba(199, 239, 248, .44);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fuel-meter-needle {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 13px;
+  width: 3px;
+  height: 112px;
+  border-radius: 999px;
+  background: linear-gradient(to top, rgba(115, 224, 242, .10), #a7f5ff 75%, #f0fdff);
+  box-shadow: 0 0 12px rgba(105, 228, 248, .45);
+  transform: translateX(-50%) rotate(38deg);
+  transform-origin: 50% 100%;
+  animation: fuelNeedleSweep 7s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+.fuel-meter-pin {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 7px;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #d6faff;
+  border-radius: 50%;
+  background: #3abbd7;
+  box-shadow: 0 0 15px rgba(84, 220, 245, .55);
+  transform: translateX(-50%);
+}
+.fuel-meter-center {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 12px;
+  display: grid;
+  justify-items: center;
+  min-width: 135px;
+  padding: 7px 17px 6px;
+  border: 1px solid rgba(125, 219, 240, .14);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(13, 30, 42, .97), rgba(8, 19, 29, .98));
+  box-shadow: 0 9px 24px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .04);
+  text-align: center;
+  transform: translateX(-50%);
+}
+.fuel-meter-center small {
+  color: #7e9db0;
+  font: 600 7px "JetBrains Mono", monospace;
+  letter-spacing: .14em;
+}
+.fuel-meter-center strong {
+  margin-top: 2px;
+  color: #e9fbff;
+  font: 800 34px/.95 "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -.07em;
+}
+.fuel-meter-center strong em {
+  margin-left: 2px;
+  color: #75e8fa;
+  font-size: .48em;
+  font-style: normal;
+}
+.fuel-meter-center span {
+  margin-top: 4px;
+  color: #5e8398;
+  font: 600 6px "JetBrains Mono", monospace;
+  letter-spacing: .10em;
+}
+.fuel-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0;
+  color: #7893a4;
+  font: 600 7px "JetBrains Mono", monospace;
+  letter-spacing: .12em;
+}
+.fuel-console-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(173, 219, 233, .10);
+  color: #648295;
+  font: 600 7px "JetBrains Mono", monospace;
+  letter-spacing: .09em;
+}
+.fuel-console-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fuel-console-foot b {
+  color: #8eafbe;
+  font-weight: 600;
+}
+.fuel-float {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 5px;
+  min-width: 105px;
+  padding: 11px 12px;
+  border: 1px solid rgba(131, 220, 241, .17);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(15, 34, 47, .92), rgba(7, 17, 27, .94));
+  box-shadow: 0 18px 36px rgba(0, 0, 0, .28);
+  backdrop-filter: blur(10px);
+  animation: fuelChipFloat 6s ease-in-out infinite;
+}
+.fuel-float--left {
+  top: 27%;
+  left: 5%;
+}
+.fuel-float--right {
+  right: 5%;
+  bottom: 23%;
+  animation-delay: -2.7s;
+}
+.fuel-float small {
+  color: #62899c;
+  font: 600 6px "JetBrains Mono", monospace;
+  letter-spacing: .1em;
+}
+.fuel-float strong {
+  color: #d7f7ff;
+  font: 800 15px/1 "Plus Jakarta Sans", sans-serif;
+  letter-spacing: .03em;
+}
+.fuel-float span {
+  color: #80a4b5;
+  font: 600 6px "JetBrains Mono", monospace;
+  letter-spacing: .08em;
+}
+@keyframes fuelOrbit {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes fuelGlow {
+  0%, 100% { opacity: .35; transform: translate3d(-1%, 0, 0); }
+  50% { opacity: .7; transform: translate3d(1%, -1%, 0); }
+}
+@keyframes fuelScan {
+  0%, 12% { opacity: 0; transform: translateY(0); }
+  25%, 70% { opacity: .65; }
+  88%, 100% { opacity: 0; transform: translateY(480px); }
+}
+@keyframes fuelConsoleFloat {
+  0%, 100% { transform: translate3d(-50%, -50%, 0); }
+  50% { transform: translate3d(-50%, calc(-50% - 5px), 0); }
+}
+@keyframes fuelNeedleSweep {
+  0%, 100% { transform: translateX(-50%) rotate(36deg); }
+  50% { transform: translateX(-50%) rotate(41deg); }
+}
+@keyframes fuelStatusPulse {
+  0%, 100% { opacity: .55; transform: scale(.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes fuelChipFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
+}
+@media (max-width: 900px) {
+  .fuel-console { width: min(88%, 390px); }
+  .fuel-float--left { left: 2%; }
+  .fuel-float--right { right: 2%; }
+}
+@media (max-width: 560px) {
+  .fuel-visual { min-height: 490px; }
+  .fuel-console { width: min(90%, 385px); padding: 15px 14px 13px; }
+  .fuel-console-head { gap: 8px; }
+  .fuel-brand-icon { flex-basis: 34px; width: 34px; height: 34px; }
+  .fuel-brand-copy strong { font-size: 12px; }
+  .fuel-brand-copy small { font-size: 6px; }
+  .fuel-meter-wrap { height: 174px; }
+  .fuel-meter-arc { height: 174px; }
+  .fuel-meter-needle { height: 99px; bottom: 12px; }
+  .fuel-meter-center { bottom: 10px; }
+  .fuel-float { display: none; }
+  .fuel-orbit--one { width: 340px; height: 340px; }
+  .fuel-orbit--two { width: 280px; height: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fuel-visual::after,
+  .fuel-orbit,
+  .fuel-scan,
+  .fuel-console,
+  .fuel-status i,
+  .fuel-meter-needle,
+  .fuel-float {
+    animation: none !important;
+  }
+}
