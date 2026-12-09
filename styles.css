@@ -2311,3 +2311,15 @@ html.io-scroll-reveal .delay-4 { transition-delay: 240ms; }
     animation: none !important;
   }
 }
+
+/* Desktop hero heading: keep the full surname inside the two-column layout. */
+@media (min-width: 1101px) {
+  .hero-title {
+    font-size: clamp(3.7rem, 6vw, 5.5rem);
+    letter-spacing: -.065em;
+  }
+
+  .hero-title em {
+    white-space: nowrap;
+  }
+}
